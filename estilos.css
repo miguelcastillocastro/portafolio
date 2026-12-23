@@ -200,7 +200,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--rosa);curso
 @media(min-width:1300px){.hablemos{font-size:171px}}
 .hablemos:hover{color:#A92F79}
 .cierre-pie{display:grid;grid-template-columns:minmax(0,.66fr) minmax(0,1.7fr);gap:24px 48px;margin-top:clamp(26px,3.4vw,44px);align-items:start}
-.cierre-pie p{font-size:18px;line-height:1.5}
+.cierre-pie p{font-size:18px;line-height:1.5}.ver-cv{margin-top:20px}
 .cierre .contactos>div:hover{background:rgba(255,255,255,.75)}
 body>footer{background:var(--hondo);color:#D3BFCE;font-size:15px;padding:20px 0}
 body>footer .ancho{display:flex;justify-content:space-between;gap:16px;align-items:center}body>footer a{padding:10px 0}
