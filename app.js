@@ -41,7 +41,7 @@ const cartas = REELS.map((r, i) => {
   b.addEventListener("click", () => { if (!escenario.dataset.movio) verReel(i); });
   b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") encima = i; });
   b.addEventListener("pointerleave", () => { if (encima === i) encima = null; });
-  b.addEventListener("focus", () => { if (b.matches(":focus-visible") && filtro === "todos") meta = -i * PASO; });
+  b.addEventListener("focus", () => { if (!b.matches(":focus-visible")) return; if (filtro === "todos") meta = -i * PASO; else if (medida.chico) posMeta = REELS.filter((x) => x.cat === filtro).indexOf(r); });
   mundo.append(b);
   return { el: b, bruma: $(".bruma", b), r, i, x: 0, y: 0, z: 0, ry: 0, s: 1, o: 1, vid: null, estable: true };
 });
@@ -51,19 +51,26 @@ const medir = () => {
   const P = chico ? 1000 : 1500, R = chico ? Math.min(W * 0.68, H * 0.5) : Math.min(W * 0.405, H * 0.94, 660);
   const ancho = Math.min(((2 * Math.PI * R) / N) * (chico ? 0.78 : 0.66), H * (chico ? 0.215 : 0.235));
   medida = { W, H, P, R, chico, w: ancho, h: (ancho * 16) / 9, tilt: chico ? -25 : -17 };
-  cartas.forEach((c) => { c.el.style.width = ancho + "px"; c.el.style.height = medida.h + "px"; });
+  /* La carta se dibuja al doble y se reduce, así no se ve borrosa cuando crece. Por eso sus medidas en el CSS también van al doble */
+  const nitidez = (medida.nitidez = 2);
+  mundo.classList.toggle("chico", chico); frente = -1;
+  cartas.forEach((c) => { c.el.style.width = ancho * nitidez + "px"; c.el.style.height = medida.h * nitidez + "px"; });
   const t = Math.min(W * (chico ? 0.2 : 0.152), H * 0.4);
   nombre.style.fontSize = t + "px";
   orbitas.forEach((o, k) => { const d = 2 * R * (k > 1 ? 1.34 : 1.13); o.style.width = o.style.height = d + "px";  });
 };
 
+/* En celular, la categoría es un carrusel sin fin: pos es la carta del centro */
+let pos = 0, posMeta = 0;
+const lejania = (k, n) => { const d = (((k - pos) % n) + n) % n; return d > n / 2 ? d - n : d; };
 /* Lugar de cada carta cuando se elige una categoría */
 const enFila = (k, n) => {
   const { W, H, chico, w, h } = medida;
   if (chico) {
-    const f = n > 3 ? [2, 2] : [2, 1], fila = k < f[0] ? 0 : 1, enF = f[fila], col = fila ? k - f[0] : k;
-    const s = Math.min((H * 0.41) / h, (W * 0.42) / w), dx = w * s * 1.06;
-    return { x: (col - (enF - 1) / 2) * dx, y: (fila - 0.5) * h * s * 1.05 + H * 0.05, z: 0, ry: 0, s };
+    /* Carrusel: una carta grande al centro y las vecinas asomando. El menú ocupa los primeros 80 px */
+    const s = Math.min((H - 80 - 26) / h, (W * 0.56) / w), d = lejania(k, n), a = Math.abs(d);
+    medida.paso = w * s * 1.04;
+    return { x: d * medida.paso, y: 34, z: -Math.min(a, 2) * 150, ry: Math.max(-1, Math.min(1, d)) * -16, s, d };
   }
   const s = Math.min((H * 0.76) / h, (W * 0.88) / (n * w * 1.13)), c = k - (n - 1) / 2;
   return { x: c * w * s * 1.13, y: H * 0.075 + Math.abs(c) * 6, z: -Math.abs(c) * 20, ry: -c * 7, s };
@@ -86,6 +93,7 @@ const cuadro = (ahora) => {
   const base = `perspective(${P}px) translateY(${sube.toFixed(1)}px) translateZ(${fondo.toFixed(1)}px) rotateZ(${tz.toFixed(2)}deg) rotateX(${tx.toFixed(2)}deg) rotateY(${ty.toFixed(2)}deg)`;
   nombre.style.transform = `perspective(${P}px) translateY(${(sube + (todos ? -medida.H * (chico ? 0.13 : 0.085) : 0)).toFixed(1)}px) translateZ(${(fondo - (todos ? 0 : 140)).toFixed(1)}px) rotateY(${ty.toFixed(2)}deg) translate(-50%,-50%)`;
   orbitas.forEach((o) => { o.style.transform = `${base} rotateX(90deg) translate(-50%,-50%)`; });
+  if (!todos && !jalando) pos += (posMeta - pos) * Math.min(1, dt * 9);
   const grupo = todos ? null : cartas.filter((c) => c.r.cat === filtro), k = Math.min(1, dt * (todos ? 9 : 5.5));
   let mejor = -2, cual = 0;
   cartas.forEach((c) => {
@@ -99,7 +107,7 @@ const cuadro = (ahora) => {
       activo = cos > (chico ? 0.72 : 0.3);
     } else {
       const p = grupo.indexOf(c);
-      if (p >= 0) { q = enFila(p, grupo.length); q.y += quieto || pausado ? 0 : Math.sin(ahora / 1300 + p) * 4; if (encima === c.i) q.z += 40; activo = true; }
+      if (p >= 0) { q = enFila(p, grupo.length); if (chico) { if (Math.abs(q.x - c.x) > medida.W) c.x = q.x; if (Math.abs(q.d) > 1.45) op = 0; else if (Math.abs(q.d) < 0.5) cual = c.i; bruma = Math.min(0.45, Math.abs(q.d) * 0.4); } q.y += quieto || pausado ? 0 : Math.sin(ahora / 1300 + p) * 4; if (encima === c.i && !chico) q.z += 40; activo = !chico || Math.abs(q.d) < 1.2; }
       else { q = { x: R * 1.9 * sin, y: -30, z: -R * 1.6, ry: a, s: 0.6 }; op = 0; }
     }
     /* El giro toma siempre el camino más corto; de canto cambia de cara sin que se note */
@@ -110,13 +118,13 @@ const cuadro = (ahora) => {
     c.x += (q.x - c.x) * kk; c.y += (q.y - c.y) * k; c.z += (q.z - c.z) * kk; c.s += (q.s - c.s) * k; c.o += (op - c.o) * k;
     if (todos && !c.estable && Math.abs(q.x - c.x) + Math.abs(q.z - c.z) < 1.5 && Math.abs(d) < 1) c.estable = true;
     c.el.style.zIndex = Math.round(c.z) + (c.z >= 0 ? 2 : -2);
-    c.el.style.transform = `${base} translate3d(${c.x.toFixed(2)}px,${c.y.toFixed(2)}px,${c.z.toFixed(2)}px) rotateY(${c.ry.toFixed(2)}deg) scale(${c.s.toFixed(3)}) translate(-50%,-50%)`;
+    c.el.style.transform = `${base} translate3d(${c.x.toFixed(2)}px,${c.y.toFixed(2)}px,${c.z.toFixed(2)}px) rotateY(${c.ry.toFixed(2)}deg) scale(${(c.s / medida.nitidez).toFixed(4)}) translate(-50%,-50%)`;
     c.el.style.opacity = c.o > 0.985 ? "" : c.o.toFixed(3);
     c.el.style.visibility = c.o < 0.02 ? "hidden" : "";
     c.bruma.style.opacity = bruma.toFixed(2);
     correr(c, activo && !quieto && !pausado);
   });
-  if (todos && cual !== frente) { frente = cual; $("#ahora small").textContent = CATEGORIAS[REELS[cual].cat]; $("#ahora b").textContent = REELS[cual].titulo; }
+  if ((todos || chico) && cual !== frente) { frente = cual; $("#ahora small").textContent = CATEGORIAS[REELS[cual].cat] + (todos ? "" : `, ${grupo.findIndex((c) => c.i === cual) + 1} de ${grupo.length}`); $("#ahora b").textContent = REELS[cual].titulo; }
 };
 
 /* Los clips cortos solo se cargan y corren cuando la carta está al frente */
@@ -130,27 +138,30 @@ const correr = (c, si) => {
 };
 const apagarClips = () => cartas.forEach((c) => correr(c, false));
 
-escenario.addEventListener("pointerdown", (e) => { if (e.button) return; delete escenario.dataset.movio; if (filtro === "todos") jalando = { x: e.clientX, g: giro, t: e.timeStamp, u: e.clientX, id: e.pointerId }; });
+escenario.addEventListener("pointerdown", (e) => { if (e.button) return; delete escenario.dataset.movio; if (filtro === "todos" || medida.chico) jalando = { p: pos, x: e.clientX, g: giro, t: e.timeStamp, u: e.clientX, id: e.pointerId }; });
 addEventListener("pointermove", (e) => {
   if (e.pointerType === "mouse") { inclX = (e.clientX / innerWidth) * 2 - 1; inclY = (e.clientY / innerHeight) * -2 + 1; }
   if (!jalando || e.pointerId !== jalando.id) return;
   const dx = e.clientX - jalando.x;
   if (Math.abs(dx) > 7 && !escenario.dataset.movio) { escenario.dataset.movio = 1; escenario.classList.add("jalando"); meta = null; try { escenario.setPointerCapture(e.pointerId); } catch {} }
-  if (escenario.dataset.movio) { const g = medida.chico ? 0.32 : 0.16; giro = jalando.g + dx * g; const p = e.timeStamp - jalando.t; if (p > 8) { vel = Math.max(-220, Math.min(220, ((e.clientX - jalando.u) * g * 1000) / p)); jalando.t = e.timeStamp; jalando.u = e.clientX; } }
+  if (escenario.dataset.movio && filtro !== "todos") pos = jalando.p - dx / medida.paso;
+  else if (escenario.dataset.movio) { const g = medida.chico ? 0.32 : 0.16; giro = jalando.g + dx * g; const p = e.timeStamp - jalando.t; if (p > 8) { vel = Math.max(-220, Math.min(220, ((e.clientX - jalando.u) * g * 1000) / p)); jalando.t = e.timeStamp; jalando.u = e.clientX; } }
 });
-const soltar = () => { if (!jalando) return; jalando = null; escenario.classList.remove("jalando"); setTimeout(() => delete escenario.dataset.movio, 30); };
+const soltar = () => { if (!jalando) return;
+  if (filtro !== "todos") { const d = pos - jalando.p; posMeta = Math.abs(d) < 0.12 ? Math.round(jalando.p) : d > 0 ? Math.ceil(pos) : Math.floor(pos); }
+  jalando = null; escenario.classList.remove("jalando"); setTimeout(() => delete escenario.dataset.movio, 30); };
 addEventListener("pointerup", soltar); addEventListener("pointercancel", soltar);
 
 $("#filtros").innerHTML = [["todos", "Todos"], ...Object.entries(CATEGORIAS)].map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === "todos"}">${n}</button>`).join("");
 $("#filtros").addEventListener("click", (e) => {
   const b = e.target.closest("[data-f]"); if (!b) return;
-  filtro = b.dataset.f; encima = null; meta = null; vel = 0; frente = -1;
+  filtro = b.dataset.f; pos = posMeta = 0; encima = null; meta = null; vel = 0; frente = -1;
   $$("#filtros button").forEach((x) => x.setAttribute("aria-pressed", x === b));
   cartas.forEach((c) => { c.estable = false; c.el.tabIndex = filtro === "todos" || c.r.cat === filtro ? 0 : -1; });
   mundo.classList.toggle("lineal", filtro !== "todos");
-  if (filtro !== "todos") { const n = REELS.filter((r) => r.cat === filtro).length; $("#ahora small").textContent = `${n} reels`; $("#ahora b").textContent = "Toca uno para verlo"; }
+  if (filtro !== "todos" && !medida.chico) { const n = REELS.filter((r) => r.cat === filtro).length; $("#ahora small").textContent = `${n} reels`; $("#ahora b").textContent = "Toca uno para verlo"; }
 });
-$("#ahora").addEventListener("click", () => { if (filtro === "todos") verReel(Math.max(0, frente)); else verReel(REELS.findIndex((r) => r.cat === filtro)); });
+$("#ahora").addEventListener("click", () => { if (filtro === "todos" || medida.chico) verReel(Math.max(0, frente)); else verReel(REELS.findIndex((r) => r.cat === filtro)); });
 const pintarPausa = () => { const b = $("#pausa"); b.innerHTML = pausado ? ICONO.play : ICONO.pausa; b.setAttribute("aria-pressed", pausado); b.setAttribute("aria-label", pausado ? "Reanudar el movimiento" : "Pausar el movimiento"); };
 $("#pausa").addEventListener("click", () => { pausado = !pausado; pintarPausa(); }); pintarPausa();
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) apagarClips(); }).observe(escenario);
