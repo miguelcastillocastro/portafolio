@@ -18,7 +18,7 @@ function crearReproductor(v, alDeslizar) {
       <div><button class="m-play" type="button"></button><span class="tiempo">0:00</span><button class="m-son" type="button"></button><button class="m-pan" type="button"></button></div></div>`);
   const q = (s) => w.querySelector(s), gran = q(".gran"), linea = q(".linea"), tiempo = q(".tiempo"), bPlay = q(".m-play"), bSon = q(".m-son"), bPan = q(".m-pan");
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-  let reloj, arrastra = false, toque = null, deslizo = false;
+  let reloj, arrastra = false, toque = null, deslizo = false, dedo = false;
 
   const pinta = () => {
     const anda = !v.paused && !v.ended, t = v.ended ? "Repetir" : anda ? "Pausar" : "Reproducir";
@@ -26,12 +26,12 @@ function crearReproductor(v, alDeslizar) {
     gran.setAttribute("aria-label", t); bPlay.setAttribute("aria-label", t); gran.tabIndex = -1;
   };
   const pintaSon = () => { const m = v.muted || !v.volume; bSon.innerHTML = m ? IR.mudo : IR.sonido; bSon.setAttribute("aria-label", m ? "Activar el sonido" : "Quitar el sonido"); };
+  /* Se actualiza con timeupdate (unas 4 veces por segundo) y solo si algo cambió. Hacerlo en cada cuadro obligaba al celular a redibujar los mandos sin parar */
   const avance = () => {
-    const d = v.duration || 0, p = d ? v.currentTime / d : 0;
-    if (!arrastra) linea.value = Math.round(p * 1000);
-    linea.style.setProperty("--p", (arrastra ? linea.value / 10 : p * 100) + "%");
-    tiempo.textContent = d ? `${mmss(v.currentTime)} / ${mmss(Math.round(d))}` : "0:00"; linea.setAttribute("aria-valuetext", tiempo.textContent);
-    if (!v.paused && !v.ended && w.isConnected) requestAnimationFrame(avance);
+    const d = v.duration || 0, n = arrastra ? +linea.value : d ? Math.round((v.currentTime / d) * 1000) : 0, t = d ? `${mmss(v.currentTime)} / ${mmss(Math.round(d))}` : "0:00";
+    if (+linea.value !== n) linea.value = n;
+    if (linea.dataset.n !== String(n)) { linea.dataset.n = n; linea.style.setProperty("--p", n / 10 + "%"); }
+    if (tiempo.textContent !== t) { tiempo.textContent = t; linea.setAttribute("aria-valuetext", t); }
   };
   const muestra = () => { w.classList.remove("oculta"); clearTimeout(reloj); reloj = setTimeout(() => { if (!v.paused && !arrastra && !w.contains(document.activeElement?.matches(":focus-visible") ? document.activeElement : null)) w.classList.add("oculta"); }, 2200); };
   const alterna = () => { v.paused || v.ended ? v.play().catch(() => {}) : v.pause(); muestra(); };
@@ -42,15 +42,15 @@ function crearReproductor(v, alDeslizar) {
   };
 
   ["play", "pause", "ended", "emptied"].forEach((e) => v.addEventListener(e, () => { pinta(); avance(); muestra(); }));
-  ["loadedmetadata", "seeked", "timeupdate"].forEach((e) => v.addEventListener(e, () => v.paused && avance()));
+  ["loadedmetadata", "seeked", "timeupdate"].forEach((e) => v.addEventListener(e, avance));
   v.addEventListener("volumechange", pintaSon);
   v.addEventListener("waiting", () => w.classList.add("espera")); ["playing", "pause", "canplay", "emptied"].forEach((e) => v.addEventListener(e, () => w.classList.remove("espera")));
   v.addEventListener("play", () => w.classList.add("usada"));
   gran.addEventListener("click", alterna); bPlay.addEventListener("click", alterna);
   v.addEventListener("click", () => { if (deslizo) { deslizo = false; return; } alterna(); });
   bSon.addEventListener("click", () => { v.muted = !v.muted; if (!v.muted && !v.volume) v.volume = 1; muestra(); });
-  bPan.addEventListener("click", pantalla); v.addEventListener("dblclick", pantalla);
-  document.addEventListener("fullscreenchange", () => { const f = document.fullscreenElement === w; bPan.innerHTML = f ? IR.chica : IR.grande; bPan.setAttribute("aria-label", f ? "Salir de pantalla completa" : "Pantalla completa"); });
+  bPan.addEventListener("click", pantalla); v.addEventListener("dblclick", () => { if (!dedo) pantalla(); }); w.addEventListener("pointerdown", (e) => { dedo = e.pointerType !== "mouse"; }, { capture: true, passive: true });
+  document.addEventListener("fullscreenchange", () => { const f = document.fullscreenElement === w; w.classList.toggle("llena", f); bPan.innerHTML = f ? IR.chica : IR.grande; bPan.setAttribute("aria-label", f ? "Salir de pantalla completa" : "Pantalla completa"); });
   linea.addEventListener("input", () => { arrastra = true; if (v.duration) v.currentTime = (linea.value / 1000) * v.duration; avance(); muestra(); });
   linea.addEventListener("change", () => { arrastra = false; avance(); muestra(); });
   w.addEventListener("pointermove", (e) => e.pointerType === "mouse" && muestra()); w.addEventListener("focusin", muestra);

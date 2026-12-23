@@ -11,7 +11,7 @@ const cerrarMenu = () => { menu.classList.remove("ve"); abrir.setAttribute("aria
 abrir.addEventListener("click", () => abrir.setAttribute("aria-expanded", menu.classList.toggle("ve")));
 menu.addEventListener("click", cerrarMenu);
 document.addEventListener("click", (e) => { if (!e.target.closest(".nav")) cerrarMenu(); });
-const pintarModo = () => { const n = raiz.dataset.modo === "noche"; $("#modo").innerHTML = n ? ICONO.sol : ICONO.luna; $("meta[name=theme-color]").content = n ? "#1D0D1A" : "#F6EFF5"; };
+const pintarModo = () => { const n = raiz.dataset.modo === "noche"; $("#modo").innerHTML = n ? ICONO.sol : ICONO.luna; $("meta[name=theme-color]").content = cine.open ? "#2F1A2C" : n ? "#1D0D1A" : "#F6EFF5"; };
 $("#modo").addEventListener("click", () => { raiz.dataset.modo = raiz.dataset.modo === "noche" ? "dia" : "noche"; try { localStorage.setItem("modo", raiz.dataset.modo); } catch {} pintarModo(); servicios.forEach((s) => s.pintar()); });
 pintarModo();
 
@@ -209,7 +209,7 @@ function verReel(i, sonar = true, historial = true) {
   }
   colocar("editado");
   const nuevo = !cine.open;
-  if (nuevo) { alto = scrollY; cine.showModal(); cine.focus(); document.body.style.overflow = "hidden"; apagarClips(); }
+  if (nuevo) { alto = scrollY; cine.showModal(); cine.focus(); document.body.style.overflow = "hidden"; apagarClips(); pintarModo(); }
   cine.scrollTop = 0; if (historial) ruta("#" + r.id, nuevo);
   if (sonar) video.play().catch(() => {});
 }
@@ -219,7 +219,7 @@ $("#previo").addEventListener("click", () => vecino(-1)); $("#siguiente").addEve
 $("#cerrar").addEventListener("click", () => cine.close());
 cine.addEventListener("click", (e) => { if (e.target === cine) cine.close(); });
 cine.addEventListener("keydown", (e) => { if (e.target.matches("input")) return; if (e.key === "ArrowLeft") vecino(-1); if (e.key === "ArrowRight") vecino(1); });
-cine.addEventListener("close", () => { video.pause(); video.removeAttribute("src"); video.load(); caja.replaceChildren(); document.body.style.overflow = "";
+cine.addEventListener("close", () => { video.pause(); video.removeAttribute("src"); video.load(); caja.replaceChildren(); document.body.style.overflow = ""; pintarModo();
   if (history.state?.reel) history.back(); else if (REELS.some((r) => "#" + r.id === location.hash)) ruta("#inicio");
   /* Al cerrar, el navegador devuelve el foco a la carta y podría mover la página: se deja como estaba */
   $("#inicio").scrollLeft = 0; scrollTo({ top: alto, behavior: "instant" }); });
