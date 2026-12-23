@@ -20,8 +20,8 @@ function crearReproductor(v, alDeslizar) {
   v.controls = false; v.disablePictureInPicture = true; v.disableRemotePlayback = true; v.setAttribute("controlslist", "nodownload noplaybackrate noremoteplayback");
   w.insertAdjacentHTML("beforeend", `<button class="gran" type="button"></button><i class="carga" aria-hidden="true"></i>
     <div class="mandos"><input class="linea" type="range" min="0" max="1000" value="0" step="1" aria-label="Avanzar en el video">
-      <div><button class="m-play" type="button"></button><span class="tiempo">0:00</span><input class="vol" type="range" min="0" max="100" value="100" step="1" aria-label="Volumen"><button class="m-son" type="button"></button><button class="m-pan" type="button"></button></div></div>`);
-  const q = (s) => w.querySelector(s), gran = q(".gran"), linea = q(".linea"), tiempo = q(".tiempo"), bPlay = q(".m-play"), bSon = q(".m-son"), vol = q(".vol"), bPan = q(".m-pan");
+      <div><button class="m-play" type="button"></button><span class="tiempo">0:00</span><button class="m-son" type="button"></button><button class="m-pan" type="button"></button></div></div><div class="caja-vol"><input class="vol" type="range" min="0" max="100" value="100" step="1" aria-label="Volumen" aria-orientation="vertical"></div>`);
+  const q = (s) => w.querySelector(s), gran = q(".gran"), linea = q(".linea"), tiempo = q(".tiempo"), bPlay = q(".m-play"), bSon = q(".m-son"), vol = q(".vol"), cajaVol = q(".caja-vol"), bPan = q(".m-pan");
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
   let relojVol, reloj, arrastra = false, toque = null, deslizo = false, dedo = false;
 
@@ -36,9 +36,13 @@ function crearReproductor(v, alDeslizar) {
     bSon.setAttribute("aria-label", DEJA_VOLUMEN && !ajustando() ? "Volumen" : m ? "Activar el sonido" : "Quitar el sonido");
     vol.value = n; vol.style.setProperty("--p", n + "%"); vol.setAttribute("aria-valuetext", n + " %");
   };
-  /* El primer toque en el icono abre la barra de volumen; con la barra abierta, el icono silencia. Se cierra sola */
-  const cierraVol = () => { clearTimeout(relojVol); if (!ajustando()) return; w.classList.remove("volumen"); pintaSon(); muestra(); };
+  /* La barra de volumen es vertical y aparte de la de avance. Con el cursor sale al acercarse al icono; con el dedo, al tocarlo. Con la barra abierta, el icono silencia. Se cierra sola */
+  const cierraVol = () => { clearTimeout(relojVol); if (!ajustando()) return; if (!dedo && (bSon.matches(":hover") || cajaVol.matches(":hover"))) { relojVol = setTimeout(cierraVol, 600); return; } w.classList.remove("volumen"); pintaSon(); muestra(); };
   const abreVol = () => { w.classList.add("volumen"); w.classList.remove("oculta"); pintaSon(); clearTimeout(relojVol); relojVol = setTimeout(cierraVol, 4000); };
+  if (DEJA_VOLUMEN) [bSon, cajaVol].forEach((n) => {
+    n.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { abreVol(); clearTimeout(relojVol); } });
+    n.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !e.buttons) { clearTimeout(relojVol); relojVol = setTimeout(cierraVol, 600); } });
+  });
   /* Se actualiza con timeupdate (unas 4 veces por segundo) y solo si algo cambió. Hacerlo en cada cuadro obligaba al celular a redibujar los mandos sin parar */
   const avance = () => {
     const d = v.duration || 0, n = arrastra ? +linea.value : d ? Math.round((v.currentTime / d) * 1000) : 0, t = d ? `${mmss(v.currentTime)} / ${mmss(Math.round(d))}` : "0:00";
@@ -68,7 +72,7 @@ function crearReproductor(v, alDeslizar) {
   });
   vol.addEventListener("input", () => { const n = vol.value / 100; v.muted = false; v.volume = n; abreVol(); });
   vol.addEventListener("change", () => { if (+vol.value) volumen = vol.value / 100; });
-  document.addEventListener("pointerdown", (e) => { if (ajustando() && e.target !== vol && !bSon.contains(e.target)) cierraVol(); }, { passive: true });
+  document.addEventListener("pointerdown", (e) => { if (ajustando() && !cajaVol.contains(e.target) && !bSon.contains(e.target)) cierraVol(); }, { passive: true });
   v.addEventListener("play", () => { if (v.volume && v.volume !== volumen) v.volume = volumen; });
   bPan.addEventListener("click", pantalla); v.addEventListener("dblclick", () => { if (!dedo) pantalla(); }); w.addEventListener("pointerdown", (e) => { dedo = e.pointerType !== "mouse"; }, { capture: true, passive: true });
   document.addEventListener("fullscreenchange", () => { const f = document.fullscreenElement === w; w.classList.toggle("llena", f); bPan.innerHTML = f ? IR.chica : IR.grande; bPan.setAttribute("aria-label", f ? "Salir de pantalla completa" : "Pantalla completa"); });
