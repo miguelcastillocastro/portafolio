@@ -1,0 +1,283 @@
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, raiz = document.documentElement;
+const cine = $("#cine"), escenario = $("#escenario"), mundo = $("#mundo"), nombre = $("#nombre");
+
+/* ---------- Avisos, menú y modo ---------- */
+let reloj;
+const avisar = (t) => { const a = $("#aviso"); a.textContent = t; a.classList.add("ve"); clearTimeout(reloj); reloj = setTimeout(() => a.classList.remove("ve"), 2200); };
+const menu = $("#menu"), abrir = $("#abrir-menu");
+const cerrarMenu = () => { menu.classList.remove("ve"); abrir.setAttribute("aria-expanded", "false"); };
+abrir.addEventListener("click", () => abrir.setAttribute("aria-expanded", menu.classList.toggle("ve")));
+menu.addEventListener("click", cerrarMenu);
+document.addEventListener("click", (e) => { if (!e.target.closest(".nav")) cerrarMenu(); });
+const pintarModo = () => { const n = raiz.dataset.modo === "noche"; $("#modo").innerHTML = n ? ICONO.sol : ICONO.luna; $("meta[name=theme-color]").content = n ? "#1D0D1A" : "#F6EFF5"; };
+$("#modo").addEventListener("click", () => { raiz.dataset.modo = raiz.dataset.modo === "noche" ? "dia" : "noche"; try { localStorage.setItem("modo", raiz.dataset.modo); } catch {} pintarModo(); servicios.forEach((s) => s.pintar()); });
+pintarModo();
+
+/* ---------- Contacto ---------- */
+const numero = CONTACTO.whatsapp.replace(/\D/g, "");
+const vias = [
+  ["whatsapp", "WhatsApp", CONTACTO.whatsapp, `https://wa.me/${numero}`],
+  ["correo", "Correo", CONTACTO.correo, `mailto:${CONTACTO.correo}`],
+  CONTACTO.instagram && ["instagram", "Instagram", "@" + CONTACTO.instagram, `https://www.instagram.com/${CONTACTO.instagram}/`],
+  CONTACTO.linkedin && ["linkedin", "LinkedIn", "Miguel Castillo Castro", `https://www.linkedin.com/in/${CONTACTO.linkedin}/`],
+].filter(Boolean);
+$$(".contactos").forEach((c) => {
+  c.innerHTML = vias.map(([i, n, t, u]) => `<div><a href="${u}" ${i === "correo" ? "" : 'target="_blank" rel="noopener"'}>${ICONO[i]}<span><small>${n}</small><b>${t}</b></span></a>${i === "correo" || i === "whatsapp" ? `<button type="button" data-copiar="${t}" aria-label="Copiar ${n}">${ICONO.copiar}</button>` : ""}</div>`).join("");
+  c.addEventListener("click", async (e) => { const b = e.target.closest("[data-copiar]"); if (!b) return; try { await navigator.clipboard.writeText(b.dataset.copiar); avisar("Copiado"); } catch { avisar(b.dataset.copiar); } });
+});
+$("#hablemos").href = `https://wa.me/${numero}`;
+
+/* ---------- El círculo ---------- */
+const N = REELS.length, PASO = 360 / N, rad = Math.PI / 180;
+let filtro = "todos", giro = 40, vel = quieto ? 0 : -70, pausado = quieto, encima = null, jalando = null, meta = null, inclX = 0, inclY = 0, medida = {}, visible = true, frente = -1, ultimo = 0;
+
+const orbitas = $$(".orbita");
+const cartas = REELS.map((r, i) => {
+  const b = document.createElement("button");
+  b.className = "reel"; b.type = "button"; b.setAttribute("aria-label", `Ver ${r.titulo}, ${CATEGORIAS[r.cat]}`);
+  b.innerHTML = `<img src="img/${r.id}.jpg" alt="" draggable="false"><span class="bruma"></span><span class="rotulo"><small>${CATEGORIAS[r.cat]}</small>${r.titulo}</span>`;
+  b.addEventListener("click", () => { if (!escenario.dataset.movio) verReel(i); });
+  b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") encima = i; });
+  b.addEventListener("pointerleave", () => { if (encima === i) encima = null; });
+  b.addEventListener("focus", () => { if (b.matches(":focus-visible") && filtro === "todos") meta = -i * PASO; });
+  mundo.append(b);
+  return { el: b, bruma: $(".bruma", b), r, i, x: 0, y: 0, z: 0, ry: 0, s: 1, o: 1, vid: null, estable: true };
+});
+
+const medir = () => {
+  const W = escenario.clientWidth, H = escenario.clientHeight, chico = W < 720 || W < H * 1.05;
+  const P = chico ? 1000 : 1500, R = chico ? Math.min(W * 0.68, H * 0.5) : Math.min(W * 0.405, H * 0.94, 660);
+  const ancho = Math.min(((2 * Math.PI * R) / N) * (chico ? 0.78 : 0.66), H * (chico ? 0.215 : 0.235));
+  medida = { W, H, P, R, chico, w: ancho, h: (ancho * 16) / 9, tilt: chico ? -25 : -17 };
+  cartas.forEach((c) => { c.el.style.width = ancho + "px"; c.el.style.height = medida.h + "px"; });
+  const t = Math.min(W * (chico ? 0.2 : 0.152), H * 0.4);
+  nombre.style.fontSize = t + "px";
+  orbitas.forEach((o, k) => { const d = 2 * R * (k > 1 ? 1.34 : 1.13); o.style.width = o.style.height = d + "px";  });
+};
+
+/* Lugar de cada carta cuando se elige una categoría */
+const enFila = (k, n) => {
+  const { W, H, chico, w, h } = medida;
+  if (chico) {
+    const f = n > 3 ? [2, 2] : [2, 1], fila = k < f[0] ? 0 : 1, enF = f[fila], col = fila ? k - f[0] : k;
+    const s = Math.min((H * 0.41) / h, (W * 0.42) / w), dx = w * s * 1.06;
+    return { x: (col - (enF - 1) / 2) * dx, y: (fila - 0.5) * h * s * 1.05 + H * 0.05, z: 0, ry: 0, s };
+  }
+  const s = Math.min((H * 0.76) / h, (W * 0.88) / (n * w * 1.13)), c = k - (n - 1) / 2;
+  return { x: c * w * s * 1.13, y: H * 0.075 + Math.abs(c) * 6, z: -Math.abs(c) * 20, ry: -c * 7, s };
+};
+
+const cuadro = (ahora) => {
+  requestAnimationFrame(cuadro);
+  const dt = Math.min(ahora - ultimo || 16, 50) / 1000; ultimo = ahora;
+  if (!visible || cine.open || !medida.W) return;
+  const { R, P, tilt, chico } = medida, todos = filtro === "todos", corte = R / P;
+  if (todos && !jalando) {
+    if (meta !== null) { const d = ((((meta - giro) % 360) + 540) % 360) - 180; giro += d * Math.min(1, dt * 5); if (Math.abs(d) < 0.3) meta = document.activeElement?.classList.contains("reel") ? meta : null; vel = 0; }
+    else { const crucero = pausado || encima !== null ? 0 : -9; vel += (crucero - vel) * Math.min(1, dt * 2.2); giro += vel * dt; }
+  }
+  /* Inclinación general. Cada pieza lleva la perspectiva completa y se ordena con z-index, sin capas 3D anidadas */
+  const t = todos ? tilt : 0, m = mundo, km = Math.min(1, dt * 4);
+  const ir = (n, v) => (m[n] = (m[n] ?? v) + (v - (m[n] ?? v)) * km);
+  const sube = ir("sube", todos ? -medida.H * (chico ? 0.015 : 0.09) : 0), fondo = ir("fondo", todos ? -R * 0.32 : 0);
+  const tx = ir("tx", t + inclY * (todos ? 5 : 2)), ty = ir("ty", inclX * 5), tz = ir("tz", todos ? -5.5 : 0);
+  const base = `perspective(${P}px) translateY(${sube.toFixed(1)}px) translateZ(${fondo.toFixed(1)}px) rotateZ(${tz.toFixed(2)}deg) rotateX(${tx.toFixed(2)}deg) rotateY(${ty.toFixed(2)}deg)`;
+  nombre.style.transform = `perspective(${P}px) translateY(${(sube + (todos ? -medida.H * (chico ? 0.13 : 0.085) : 0)).toFixed(1)}px) translateZ(${(fondo - (todos ? 0 : 140)).toFixed(1)}px) rotateY(${ty.toFixed(2)}deg) translate(-50%,-50%)`;
+  orbitas.forEach((o) => { o.style.transform = `${base} rotateX(90deg) translate(-50%,-50%)`; });
+  const grupo = todos ? null : cartas.filter((c) => c.r.cat === filtro), k = Math.min(1, dt * (todos ? 9 : 5.5));
+  let mejor = -2, cual = 0;
+  cartas.forEach((c) => {
+    let q, bruma = 0, op = 1, activo;
+    const a = giro + c.i * PASO, cos = Math.cos(a * rad), sin = Math.sin(a * rad);
+    if (todos) {
+      const flota = Math.sin(ahora / 1400 + c.i * 1.7) * (quieto || pausado ? 0 : 5);
+      q = { x: R * sin, y: flota, z: R * cos, ry: cos < corte ? a + 180 : a, s: encima === c.i ? 1.07 : 1 };
+      bruma = cos > 0.35 ? 0 : Math.min(0.62, (0.35 - cos) * 0.5);
+      if (cos > mejor) { mejor = cos; cual = c.i; }
+      activo = cos > (chico ? 0.72 : 0.3);
+    } else {
+      const p = grupo.indexOf(c);
+      if (p >= 0) { q = enFila(p, grupo.length); q.y += quieto || pausado ? 0 : Math.sin(ahora / 1300 + p) * 4; if (encima === c.i) q.z += 40; activo = true; }
+      else { q = { x: R * 1.9 * sin, y: -30, z: -R * 1.6, ry: a, s: 0.6 }; op = 0; }
+    }
+    /* El giro toma siempre el camino más corto; de canto cambia de cara sin que se note */
+    let d = ((((q.ry - c.ry) % 360) + 540) % 360) - 180;
+    if (todos && c.estable && Math.abs(d) > 120) { c.ry += 180; d = ((((q.ry - c.ry) % 360) + 540) % 360) - 180; }
+    c.ry += todos && c.estable ? d : d * k;
+    const kk = todos && c.estable ? 1 : k;
+    c.x += (q.x - c.x) * kk; c.y += (q.y - c.y) * k; c.z += (q.z - c.z) * kk; c.s += (q.s - c.s) * k; c.o += (op - c.o) * k;
+    if (todos && !c.estable && Math.abs(q.x - c.x) + Math.abs(q.z - c.z) < 1.5 && Math.abs(d) < 1) c.estable = true;
+    c.el.style.zIndex = Math.round(c.z) + (c.z >= 0 ? 2 : -2);
+    c.el.style.transform = `${base} translate3d(${c.x.toFixed(2)}px,${c.y.toFixed(2)}px,${c.z.toFixed(2)}px) rotateY(${c.ry.toFixed(2)}deg) scale(${c.s.toFixed(3)}) translate(-50%,-50%)`;
+    c.el.style.opacity = c.o > 0.985 ? "" : c.o.toFixed(3);
+    c.el.style.visibility = c.o < 0.02 ? "hidden" : "";
+    c.bruma.style.opacity = bruma.toFixed(2);
+    correr(c, activo && !quieto && !pausado);
+  });
+  if (todos && cual !== frente) { frente = cual; $("#ahora small").textContent = CATEGORIAS[REELS[cual].cat]; $("#ahora b").textContent = REELS[cual].titulo; }
+};
+
+/* Los clips cortos solo se cargan y corren cuando la carta está al frente */
+const correr = (c, si) => {
+  if (si && !c.vid) {
+    const v = document.createElement("video");
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.src = `loops/${c.r.id}.mp4`;
+    v.addEventListener("playing", () => v.classList.add("ve")); c.bruma.before(v); c.vid = v;
+  }
+  if (c.vid && si !== c.anda) { c.anda = si; si ? c.vid.play().catch(() => {}) : c.vid.pause(); }
+};
+const apagarClips = () => cartas.forEach((c) => correr(c, false));
+
+escenario.addEventListener("pointerdown", (e) => { if (e.button) return; delete escenario.dataset.movio; if (filtro === "todos") jalando = { x: e.clientX, g: giro, t: e.timeStamp, u: e.clientX, id: e.pointerId }; });
+addEventListener("pointermove", (e) => {
+  if (e.pointerType === "mouse") { inclX = (e.clientX / innerWidth) * 2 - 1; inclY = (e.clientY / innerHeight) * -2 + 1; }
+  if (!jalando || e.pointerId !== jalando.id) return;
+  const dx = e.clientX - jalando.x;
+  if (Math.abs(dx) > 7 && !escenario.dataset.movio) { escenario.dataset.movio = 1; escenario.classList.add("jalando"); meta = null; try { escenario.setPointerCapture(e.pointerId); } catch {} }
+  if (escenario.dataset.movio) { const g = medida.chico ? 0.32 : 0.16; giro = jalando.g + dx * g; const p = e.timeStamp - jalando.t; if (p > 8) { vel = Math.max(-220, Math.min(220, ((e.clientX - jalando.u) * g * 1000) / p)); jalando.t = e.timeStamp; jalando.u = e.clientX; } }
+});
+const soltar = () => { if (!jalando) return; jalando = null; escenario.classList.remove("jalando"); setTimeout(() => delete escenario.dataset.movio, 30); };
+addEventListener("pointerup", soltar); addEventListener("pointercancel", soltar);
+
+$("#filtros").innerHTML = [["todos", "Todos"], ...Object.entries(CATEGORIAS)].map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${k === "todos"}">${n}</button>`).join("");
+$("#filtros").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-f]"); if (!b) return;
+  filtro = b.dataset.f; encima = null; meta = null; vel = 0; frente = -1;
+  $$("#filtros button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  cartas.forEach((c) => { c.estable = false; c.el.tabIndex = filtro === "todos" || c.r.cat === filtro ? 0 : -1; });
+  mundo.classList.toggle("lineal", filtro !== "todos");
+  if (filtro !== "todos") { const n = REELS.filter((r) => r.cat === filtro).length; $("#ahora small").textContent = `${n} reels`; $("#ahora b").textContent = "Toca uno para verlo"; }
+});
+$("#ahora").addEventListener("click", () => { if (filtro === "todos") verReel(Math.max(0, frente)); else verReel(REELS.findIndex((r) => r.cat === filtro)); });
+const pintarPausa = () => { const b = $("#pausa"); b.innerHTML = pausado ? ICONO.play : ICONO.pausa; b.setAttribute("aria-pressed", pausado); b.setAttribute("aria-label", pausado ? "Reanudar el movimiento" : "Pausar el movimiento"); };
+$("#pausa").addEventListener("click", () => { pausado = !pausado; pintarPausa(); }); pintarPausa();
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) apagarClips(); }).observe(escenario);
+new ResizeObserver(medir).observe(escenario);
+medir(); requestAnimationFrame(cuadro);
+
+/* ---------- Reproductor ---------- */
+const video = $("#cine-video"), caja = $("#original");
+let actual = 0, alto = 0;
+const min = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+/* Abrir un reel suma un paso al historial, así «retroceder» lo cierra y deja a la persona en el inicio en vez de sacarla de la página */
+const ruta = (h, nuevo) => { try { history[nuevo ? "pushState" : "replaceState"](h === "#inicio" ? null : { reel: 1 }, "", h); } catch { if (nuevo) location.hash = h; } };
+/* Pone una versión en grande, con sonido, y deja la otra en chico. Cada una sigue donde se había quedado */
+let version = "editado", tiempo = {};
+function colocar(cual) {
+  const r = REELS[actual], o = r.original, esOriginal = cual === "original"; version = cual;
+  const grande = esOriginal ? o.archivo : r.id, formato = esOriginal ? o.formato : "9 / 16";
+  video.poster = `img/${grande}.jpg`; video.src = `videos/${grande}.mp4` + (tiempo[cual] > 0.5 ? `#t=${tiempo[cual].toFixed(1)}` : "");
+  video.style.setProperty("--f", formato); video.setAttribute("aria-label", esOriginal ? `${r.titulo}, video original sin editar` : r.titulo);
+  $(".cine").classList.toggle("ancho", formato === "16 / 9"); $(".cine").classList.toggle("medio-alto", formato === "3 / 4");
+  $("#cine-cat").textContent = esOriginal ? `Original sin editar, ${min(o.seg)}` : `${CATEGORIAS[r.cat]}, ${r.dur}`;
+  if (!o) return;
+  const chico = esOriginal ? r.id : o.archivo, fc = esOriginal ? "9 / 16" : o.formato;
+  $("#sin-editar h3").textContent = esOriginal ? "Así quedó, editado" : "Así llegó, sin editar";
+  $("#sin-editar p").textContent = esOriginal ? "Tócalo para volver a ver el reel en grande." : "Tócalo para verlo en grande y con sonido.";
+  caja.style.aspectRatio = fc; caja.classList.toggle("alto", fc !== "16 / 9");
+  caja.innerHTML = `<img src="img/${chico}.jpg" alt=""><button class="tocar" type="button" aria-label="${esOriginal ? "Ver en grande el reel editado" : "Ver en grande el video original sin editar"}">${ICONO.play}</button>`;
+  $("button", caja).addEventListener("click", () => {
+    tiempo[version] = video.ended ? 0 : video.currentTime; colocar(esOriginal ? "editado" : "original");
+    cine.scrollTo({ top: 0, behavior: quieto ? "auto" : "smooth" }); $("button", caja).focus({ preventScroll: true }); video.play().catch(() => {});
+  });
+}
+function verReel(i, sonar = true, historial = true) {
+  actual = (i + N) % N; const r = REELS[actual];
+  $$("video").forEach((v) => v !== video && v.pause());
+  $("#cine-titulo").textContent = r.titulo; $("#cine-texto").textContent = r.texto; $("#cine-como").textContent = r.como;
+  $("#cine-puntos").innerHTML = r.puntos.map((p) => `<li>${p}</li>`).join("");
+  tiempo = { editado: 0, original: 0 }; $(".cine").classList.toggle("solo", !r.original); caja.replaceChildren();
+  if (r.original) {
+    const o = r.original, m = Math.max(o.seg, r.seg);
+    $("#duraciones").innerHTML = `<div>Original<i style="width:${(o.seg / m) * 100}%"></i><b>${min(o.seg)}</b></div><div class="ed">Editado<i style="width:${(r.seg / m) * 100}%"></i><b>${min(r.seg)}</b></div>`;
+  }
+  colocar("editado");
+  const nuevo = !cine.open;
+  if (nuevo) { alto = scrollY; cine.showModal(); cine.focus(); document.body.style.overflow = "hidden"; apagarClips(); }
+  cine.scrollTop = 0; if (historial) ruta("#" + r.id, nuevo);
+  if (sonar) video.play().catch(() => {});
+}
+/* Anterior y siguiente respetan la categoría elegida */
+const vecino = (d) => { let j = actual; do j = (j + d + N) % N; while (filtro !== "todos" && REELS[j].cat !== filtro); verReel(j); };
+$("#previo").addEventListener("click", () => vecino(-1)); $("#siguiente").addEventListener("click", () => vecino(1));
+$("#cerrar").addEventListener("click", () => cine.close());
+cine.addEventListener("click", (e) => { if (e.target === cine) cine.close(); });
+cine.addEventListener("keydown", (e) => { if (e.target.tagName === "VIDEO") return; if (e.key === "ArrowLeft") vecino(-1); if (e.key === "ArrowRight") vecino(1); });
+cine.addEventListener("close", () => { video.pause(); video.removeAttribute("src"); video.load(); caja.replaceChildren(); document.body.style.overflow = "";
+  if (history.state?.reel) history.back(); else if (REELS.some((r) => "#" + r.id === location.hash)) ruta("#inicio");
+  /* Al cerrar, el navegador devuelve el foco a la carta y podría mover la página: se deja como estaba */
+  $("#inicio").scrollLeft = 0; scrollTo({ top: alto, behavior: "instant" }); });
+const reelDelEnlace = () => REELS.findIndex((r) => "#" + r.id === location.hash);
+/* «Atrás» en toda la página: primero cierra el reel, después sube al inicio y solo desde el inicio, con un segundo toque, sale.
+   Para eso se guarda un paso en el historial apenas la persona toca algo; los navegadores ignoran los pasos creados sin un toque */
+let subiendo = 0;
+try { history.scrollRestoration = "manual"; } catch {}
+const guardar = () => { const u = navigator.userActivation; if (history.state || cine.open || (u && !u.hasBeenActive) || performance.now() < subiendo) return; try { history.pushState({ guarda: 1 }, "", location.href); } catch {} };
+["pointerup", "touchend", "click", "keydown"].forEach((t) => addEventListener(t, guardar, { capture: true, passive: true }));
+addEventListener("scroll", () => { if (scrollY > innerHeight * 0.4) guardar(); }, { passive: true });
+const alNavegar = (e) => {
+  const i = reelDelEnlace();
+  if (i >= 0) { if (!cine.open || i !== actual) verReel(i, true, false); }
+  else if (cine.open) cine.close();
+  else if (e.type === "popstate" && !history.state) {
+    if (scrollY > 40) { subiendo = performance.now() + 1500; scrollTo({ top: 0, behavior: quieto ? "auto" : "smooth" }); }
+    else avisar("Toca «atrás» otra vez para salir");
+  }
+};
+addEventListener("popstate", alNavegar); addEventListener("hashchange", alNavegar);
+/* Los enlaces del menú se desplazan sin sumar pasos al historial */
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]'), d = a && document.getElementById(a.getAttribute("href").slice(1)); if (!d) return;
+  e.preventDefault(); d.scrollIntoView({ behavior: quieto ? "auto" : "smooth" }); d.tabIndex = -1; d.focus({ preventScroll: true });
+});
+/* Si alguien entra con el enlace directo a un reel, «retroceder» también lo lleva al inicio */
+const desdeEnlace = () => { const i = reelDelEnlace(); if (i < 0) return; if (!history.state?.reel) { ruta("#inicio"); verReel(i); } else verReel(i, true, false); };
+
+/* ---------- Videos de la página: uno a la vez ---------- */
+$$("[data-video]").forEach((b) => { const v = $("#" + b.dataset.video); v.controls = false; b.addEventListener("click", () => v.play().catch(() => {})); v.addEventListener("play", () => { b.hidden = true; v.controls = true; }); });
+$$(".celular video").forEach((v) => v.addEventListener("play", () => $$(".celular video").forEach((o) => o !== v && o.pause())));
+
+/* ---------- Resultados ---------- */
+const mil = (n) => n.toLocaleString("es-AR");
+$("#medios").innerHTML = MEDIOS.map((m) => `<article class="medio"><header><img src="${m.logo}" alt=""><div><a href="${m.url}" target="_blank" rel="noopener">${m.nombre}</a><span>${m.cargo}</span></div></header>
+  ${m.redes.map(([n, v, d]) => `<div class="fila"><span>${n} ${d ? `<em>desde ${mil(d)}</em>` : d === 0 ? "<em>desde cero</em>" : ""}</span><b>${mil(v)}</b><div class="barra"><i style="width:${v / 1250}%"></i></div></div>`).join("")}
+  <footer><span>${m.desde ? `De ${mil(m.desde)} a` : "En total"}</span><b>${mil(m.total)}</b></footer></article>`).join("");
+if (!quieto) {
+  const l = $(".logros"), c = $("#cifra"); let hecho;
+  l.classList.add("espera");
+  new IntersectionObserver(([e], o) => { if (!e.isIntersecting || hecho) return; hecho = 1; o.disconnect(); l.classList.remove("espera"); const t0 = performance.now();
+    const f = (t) => { const p = Math.min(1, (t - t0) / 1300); c.textContent = mil(Math.round(484781 * (1 - (1 - p) ** 4))); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }, { threshold: 0.15 }).observe(l);
+}
+
+/* ---------- Servicios ---------- */
+const servicios = $$("[data-servicio]").map((caja) => {
+  const id = caja.dataset.servicio, { pasos, centro } = SERVICIOS[id], n = pasos.length, v = $("video", caja), r = 38.5, largo = 2 * Math.PI * r;
+  const anillo = document.createElement("div"); anillo.className = "anillo";
+  anillo.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}"/><circle class="avance" cx="50" cy="50" r="${r}" pathLength="${n}" stroke-dasharray="${n}" stroke-dashoffset="${n}"/></svg>
+    <div role="tablist" aria-label="Pasos">${pasos.map((p, i) => { const a = (-90 + (i * 360) / n) * rad; return `<button class="nodo" type="button" role="tab" id="${id}-tab-${i}" aria-controls="${id}-detalle" style="left:${50 + r * Math.cos(a)}%;top:${50 + r * Math.sin(a)}%"><b>${i + 1}</b>${p.nombre}</button>`; }).join("")}</div>
+    <div class="centro"><p>${centro}</p><div><button class="redondo" type="button" aria-label="Paso anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="redondo" type="button" aria-label="Paso siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>`;
+  const det = document.createElement("div"); det.className = "detalle"; det.id = `${id}-detalle`; det.setAttribute("role", "tabpanel");
+  caja.append(anillo, det);
+  const nota = document.createElement("p"); nota.className = "ejemplo"; nota.textContent = "Ejemplo ilustrativo con una marca ficticia. Si reproduces el reel, el círculo avanza con él."; caja.after(nota);
+  const nodos = $$(".nodo", anillo), arco = $(".avance", anillo); let paso = 0;
+  const pintar = () => {
+    const p = pasos[paso];
+    nodos.forEach((b, i) => { b.setAttribute("aria-selected", i === paso); b.tabIndex = i === paso ? 0 : -1; b.classList.toggle("hecho", i < paso); });
+    arco.style.strokeDashoffset = n - paso; det.setAttribute("aria-labelledby", `${id}-tab-${paso}`);
+    det.innerHTML = `<h3>${p.titulo}</h3><p>${p.texto}</p><div class="lienzo"></div><div class="recibes"><p><small>Qué recibe tu empresa</small>${p.recibes}</p>${p.apps.length ? `<div class="apps">${p.apps.map(app).join("")}</div>` : ""}</div><button class="ver" type="button">${ICONO.play}Ver este paso en el reel</button>`;
+    GRAFICAS[p.grafica]($(".lienzo", det));
+    $(".ver", det).addEventListener("click", () => { saltar(p.seg); v.scrollIntoView({ block: "center", behavior: quieto ? "auto" : "smooth" }); });
+  };
+  const saltar = (s) => { const f = () => { v.currentTime = s + 0.05; v.play().catch(() => {}); }; if (v.readyState) f(); else { v.addEventListener("loadedmetadata", f, { once: true }); v.preload = "auto"; v.load(); } };
+  const ir = (i, tocado) => { paso = (i + n) % n; pintar(); if (tocado && !v.paused) saltar(pasos[paso].seg); };
+  nodos.forEach((b, i) => { b.addEventListener("click", () => ir(i, true)); b.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); ir(i + d, true); nodos[paso].focus(); } }); });
+  $$(".centro button", anillo).forEach((b, i) => b.addEventListener("click", () => ir(paso + (i ? 1 : -1), true)));
+  v.addEventListener("timeupdate", () => { if (v.paused || v.seeking) return; let i = 0; pasos.forEach((p, j) => { if (v.currentTime >= p.seg) i = j; }); if (i !== paso) ir(i); });
+  pintar();
+  return { pintar };
+});
+
+desdeEnlace();
+}

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es" data-modo="dia">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miguel Castillo, portafolio</title>
+<meta name="claude:search" content="Portafolio de un editor de video y analista de redes sociales. Un círculo de reels gira en 3D y se puede arrastrar, filtrar por motion graphics, edición y animación, y abrir cada video con su historia y su versión sin editar. Incluye presentación, resultados, contacto y dos servicios explicados con diagramas circulares y gráficas que se tocan. Estilo futurista en ciruela, rosa y lila.">
+<meta name="description" content="Miguel Castillo Castro, editor de video y analista de redes sociales. Reels de motion graphics, edición y animación.">
+<meta name="theme-color" content="#F6EFF5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235D3758'/%3E%3Cpath d='M7 23V9h5l4 7 4-7h5v14h-4.500v-7L17 22h-2l-3.500-6v7z' fill='%23F5B5DA'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="estilos.css">
+<script>try{if(localStorage.getItem('modo')==='noche')document.documentElement.dataset.modo='noche'}catch(e){}</script>
+</head>
+<body>
+<a class="saltar" href="#sobre-mi">Saltar al contenido</a>
+
+<header class="nav">
+  <a class="marca" href="#inicio">Miguel Castillo</a>
+  <nav id="menu" aria-label="Secciones">
+    <a href="#inicio">Reels</a>
+    <a href="#sobre-mi">Sobre mí</a>
+    <a href="#analisis">Análisis de redes</a>
+    <a href="#opinion">Opinión del público</a>
+  </nav>
+  <button class="redondo" id="modo" type="button" aria-label="Cambiar entre modo claro y modo noche"></button>
+  <a class="boton chico" href="#contacto">Contáctame</a>
+  <button class="redondo" id="abrir-menu" type="button" aria-label="Abrir el menú" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16"/></svg></button>
+</header>
+
+<main>
+  <section class="inicio" id="inicio">
+    <h1 class="oculto">Miguel Castillo Castro, editor de video y analista de redes sociales</h1>
+    <div class="escenario" id="escenario">
+      <div class="mundo" id="mundo">
+        <i class="orbita"></i><i class="orbita cerca"></i><i class="orbita dos"></i><i class="orbita dos cerca"></i>
+        <div class="nombre" id="nombre" aria-hidden="true">MIGUEL</div>
+      </div>
+    </div>
+    <div class="pie-inicio">
+      <div class="lema">
+        <strong>Edito videos verticales y analizo por qué funcionan.</strong>
+        <span>Editor de video y analista de redes sociales, en Buenos Aires.</span>
+      </div>
+      <div class="filtros" role="group" aria-label="Elegir categoría de reels" id="filtros"></div>
+      <div class="frente">
+        <button class="ahora" id="ahora" type="button"><small></small><b></b></button>
+        <button class="redondo" id="pausa" type="button" aria-pressed="false" aria-label="Pausar el movimiento"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="sobre" id="sobre-mi">
+    <div class="ancho sobre-rejilla">
+      <figure class="retrato"><i></i><img src="img/miguel.webp" width="1000" height="990" alt="Foto de Miguel Castillo Castro"></figure>
+      <div class="bio">
+        <h2>Soy Miguel. Edito el video y también miro qué pasó después de publicarlo.</h2>
+        <p>Soy colombiano, vivo en Buenos Aires y me dedico a dos cosas que casi siempre se contratan por separado: editar videos verticales para redes y analizar los datos que dicen cuáles conviene hacer.</p>
+        <p>Entre febrero de 2025 y diciembre de 2026 trabajé en dos medios digitales colombianos. En Tendencia Política fui editor general, así que hacía videos de principio a fin, escribía notas, armaba el calendario y daba la aprobación final. En Musicalify, un medio de música y entretenimiento, revisaba y corregía los videos, los titulares y las piezas gráficas del equipo.</p>
+        <p>Coordiné a seis personas de redacción y edición, y creé agentes de inteligencia artificial que investigaban en tiempo real qué se hablaba en redes. Ese trabajo antes lo hacíamos a mano. También estudio Psicología en la Universidad de Buenos Aires.</p>
+      </div>
+      <div class="presenta">
+        <div class="celular"><video id="v-presentacion" src="videos/presentacion.mp4" poster="img/presentacion.jpg" controls playsinline preload="none"></video><button class="tocar" type="button" data-video="v-presentacion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Conóceme en un minuto</span></button></div>
+      </div>
+      <div class="contactos" id="contactos"></div>
+    </div>
+
+    <div class="ancho logros">
+      <div class="cifra"><b id="cifra">484.781</b><span>seguidores suman hoy los dos medios en los que trabajé</span></div>
+      <div class="medios" id="medios"></div>
+      <p class="nota">Cifras de diciembre de 2026. Son resultados de cada medio, logrados en equipo.</p>
+    </div>
+
+    <div class="ancho oficio">
+      <div><h3>Edición y animación</h3><p>CapCut, DaVinci Resolve, After Effects, Remotion, HyperFrames, Blender y Canva</p></div>
+      <div><h3>Métricas</h3><p>Meta Business Suite, TikTok Studio, YouTube Studio, Google Analytics y Metricool</p></div>
+      <div><h3>Inteligencia artificial</h3><p>Claude, ElevenLabs, ChatGPT, Grok y Perplexity</p></div>
+      <div><h3>Contenido y web</h3><p>Guion, redacción, verificación de fuentes, Notion y WordPress</p></div>
+    </div>
+  </section>
+
+  <section class="servicio claro" id="analisis">
+    <div class="ancho">
+      <div class="titular">
+        <h2>Cada video nace de un dato</h2>
+        <div><p>¿Sabes en qué segundo la gente deja de ver tus videos? Yo empiezo por ahí. Conecto las cuentas de tu empresa a Metricool y a Claude, que investiga todos los días mientras yo edito.</p>
+        <p>Después reviso qué rinde más, en qué momento se va la gente y qué les funciona a otras cuentas. Con eso decidimos juntos qué repetir, qué cambiar y qué dejar de hacer.</p></div>
+      </div>
+      <div class="taller" data-servicio="analisis">
+        <div class="celular"><video id="v-analisis" src="videos/analisis.mp4" poster="img/analisis.jpg" controls playsinline preload="none"></video><button class="tocar" type="button" data-video="v-analisis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Ver el reel completo</span></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="servicio oscuro" id="opinion">
+    <div class="ancho">
+      <div class="titular">
+        <h2>Qué opina la gente de tu empresa</h2>
+        <div><p>Si todos hablan bien de tu producto, ¿por qué no lo compran? Muchas veces la respuesta ya está escrita en los comentarios, solo que nadie se ha sentado a leerlos.</p>
+        <p>De eso me encargo yo. Reúno lo que dicen de tu marca, lo ordeno y lo comparo con lo que hacen en tu página web. Al final recibes un informe que explica qué funciona, qué aleja a tus clientes y qué conviene mejorar primero.</p></div>
+      </div>
+      <div class="taller" data-servicio="opinion">
+        <div class="celular"><video id="v-opinion" src="videos/opinion.mp4" poster="img/opinion.jpg" controls playsinline preload="none"></video><button class="tocar" type="button" data-video="v-opinion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Ver el reel completo</span></button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cierre" id="contacto">
+    <div class="ancho">
+      <a class="hablemos" id="hablemos" target="_blank" rel="noopener">HABLEMOS</a>
+      <div class="cierre-pie">
+        <p>Cuéntame qué vende tu empresa y qué te gustaría que pasara con tus redes. Trabajo de forma presencial en Buenos Aires o en remoto.</p>
+        <div class="contactos" id="contactos-pie"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="ancho"><span>Miguel Castillo Castro, 2026</span><a href="#inicio">Volver a los reels</a></div></footer>
+
+<dialog id="cine" tabindex="-1" aria-labelledby="cine-titulo">
+  <div class="cine">
+    <div class="cine-barra">
+      <button class="redondo" id="previo" type="button" aria-label="Reel anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="redondo" id="siguiente" type="button" aria-label="Reel siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button class="redondo" id="cerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="principal"><video id="cine-video" controls playsinline preload="metadata"></video></div>
+    <aside class="sin-editar" id="sin-editar">
+      <h3>Así llegó, sin editar</h3>
+      <div class="original" id="original"></div>
+      <div class="duraciones" id="duraciones"></div>
+      <p>Tócalo para verlo en grande y con sonido.</p>
+    </aside>
+    <article class="ficha">
+      <p class="categoria" id="cine-cat"></p>
+      <h2 id="cine-titulo"></h2>
+      <p id="cine-texto"></p>
+      <h3>Cómo lo hice</h3>
+      <p id="cine-como"></p>
+      <ul id="cine-puntos"></ul>
+    </article>
+  </div>
+</dialog>
+
+<div class="aviso" id="aviso" role="status"></div>
+<script src="datos.js"></script>
+<script src="iconos.js"></script>
+<script src="graficas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
