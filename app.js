@@ -202,6 +202,7 @@ function verReel(i, sonar = true, historial = true) {
   $("#cine-puntos").innerHTML = r.puntos.map((p) => `<li>${p}</li>`).join("");
   const lista = filtro === "todos" ? REELS : REELS.filter((x) => x.cat === filtro), puesto = lista.indexOf(r);
   $("#cine-cuenta").textContent = puesto < 0 ? "" : `${puesto + 1} de ${lista.length}`;
+  window.pintarProceso?.(r.id);
   tiempo = { editado: 0, original: 0 }; $(".cine").classList.toggle("solo", !r.original); caja.replaceChildren();
   if (r.original) {
     const o = r.original, m = Math.max(o.seg, r.seg);
