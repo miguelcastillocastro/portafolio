@@ -32,7 +32,7 @@ function crearReproductor(v, alDeslizar) {
   };
   const ajustando = () => w.classList.contains("volumen");
   const pintaSon = () => {
-    const m = v.muted || !v.volume, n = m ? 0 : Math.round(v.volume * 100); bSon.innerHTML = m ? IR.mudo : n < 50 ? IR.bajo : IR.sonido;
+    const m = v.muted || !v.volume, n = m ? 0 : Math.round(v.volume * 100); const ic = m ? "mudo" : n < 50 ? "bajo" : "sonido"; if (bSon.dataset.ic !== ic) { bSon.dataset.ic = ic; bSon.innerHTML = IR[ic]; }
     bSon.setAttribute("aria-label", DEJA_VOLUMEN && !ajustando() ? "Volumen" : m ? "Activar el sonido" : "Quitar el sonido");
     vol.value = n; vol.style.setProperty("--p", n + "%"); vol.setAttribute("aria-valuetext", n + " %");
   };
@@ -66,12 +66,35 @@ function crearReproductor(v, alDeslizar) {
   gran.addEventListener("click", alterna); bPlay.addEventListener("click", alterna);
   v.addEventListener("click", () => { if (deslizo) { deslizo = false; return; } alterna(); });
   bSon.addEventListener("click", () => {
+    if (movio) { movio = false; return; }
     if (DEJA_VOLUMEN && !ajustando()) return abreVol();
     if (v.muted || !v.volume) { v.muted = false; if (!v.volume) v.volume = volumen; } else v.muted = true;
     DEJA_VOLUMEN ? abreVol() : muestra();
   });
   vol.addEventListener("input", () => { const n = vol.value / 100; v.muted = false; v.volume = n; abreVol(); });
   vol.addEventListener("change", () => { if (+vol.value) volumen = vol.value / 100; });
+  /* Arrastre propio: los navegadores del celular no siguen el dedo en una barra vertical. Funciona sobre la barra y también empezando en el icono */
+  let movio = false, jala = null;
+  const pone = (n) => { n = Math.max(0, Math.min(1, n)); v.muted = false; v.volume = n; };
+  const segunY = (y) => { const c = vol.getBoundingClientRect(); pone((c.bottom - 7 - y) / (c.height - 14)); };
+  if (DEJA_VOLUMEN) [cajaVol, bSon].forEach((n) => {
+    n.addEventListener("pointerdown", (e) => {
+      if (e.button || (n === bSon && e.pointerType === "mouse")) return;
+      movio = false; jala = { id: e.pointerId, y: e.clientY, desde: v.muted ? 0 : v.volume }; try { n.setPointerCapture(e.pointerId); } catch {}
+      if (n === cajaVol) { abreVol(); clearTimeout(relojVol); segunY(e.clientY); }
+    });
+    n.addEventListener("pointermove", (e) => {
+      if (!jala || e.pointerId !== jala.id) return;
+      if (n === cajaVol) return segunY(e.clientY);
+      if (!movio && Math.abs(e.clientY - jala.y) < 6) return;
+      if (!movio) { movio = true; abreVol(); clearTimeout(relojVol); }
+      pone(jala.desde + (jala.y - e.clientY) / (vol.getBoundingClientRect().height - 14));
+    });
+    ["pointerup", "pointercancel"].forEach((t) => n.addEventListener(t, (e) => {
+      if (!jala || e.pointerId !== jala.id) return; jala = null; if (v.volume) volumen = v.volume;
+      if (n === cajaVol || movio) abreVol(); if (movio) setTimeout(() => (movio = false), 60);
+    }));
+  });
   document.addEventListener("pointerdown", (e) => { if (ajustando() && !cajaVol.contains(e.target) && !bSon.contains(e.target)) cierraVol(); }, { passive: true });
   v.addEventListener("play", () => { if (v.volume && v.volume !== volumen) v.volume = volumen; });
   bPan.addEventListener("click", pantalla); v.addEventListener("dblclick", () => { if (!dedo) pantalla(); }); w.addEventListener("pointerdown", (e) => { dedo = e.pointerType !== "mouse"; }, { capture: true, passive: true });
