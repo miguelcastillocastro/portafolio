@@ -52,8 +52,9 @@ const medir = () => {
   const ancho = Math.min(((2 * Math.PI * R) / N) * (chico ? 0.78 : 0.66), H * (chico ? 0.215 : 0.235));
   medida = { W, H, P, R, chico, w: ancho, h: (ancho * 16) / 9, tilt: chico ? -25 : -17 };
   /* La carta se dibuja al doble y se reduce, así no se ve borrosa cuando crece. Por eso sus medidas en el CSS también van al doble */
-  const nitidez = (medida.nitidez = 2);
-  mundo.classList.toggle("chico", chico); frente = -1;
+  /* En celular la pantalla ya es muy fina: al doble, las once cartas agotaban la memoria gráfica y quedaban partes de la página sin dibujar */
+  const nitidez = (medida.nitidez = chico ? Math.min(2, Math.max(1, (filtro === "todos" ? 3 : 4.5) / devicePixelRatio)) : 2);
+  mundo.style.setProperty("--n", nitidez); mundo.classList.toggle("chico", chico); frente = -1;
   cartas.forEach((c) => { c.el.style.width = ancho * nitidez + "px"; c.el.style.height = medida.h * nitidez + "px"; });
   const t = Math.min(W * (chico ? 0.2 : 0.152), H * 0.4);
   nombre.style.fontSize = t + "px";
@@ -129,6 +130,7 @@ const cuadro = (ahora) => {
 
 /* Los clips cortos solo se cargan y corren cuando la carta está al frente */
 const correr = (c, si) => {
+  if (!si && c.vid && medida.chico) return soltarClip(c);
   if (si && !c.vid) {
     const v = document.createElement("video");
     v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto"; v.tabIndex = -1; v.setAttribute("aria-hidden", "true"); v.src = `loops/${c.r.id}.mp4`;
@@ -136,6 +138,8 @@ const correr = (c, si) => {
   }
   if (c.vid && si !== c.anda) { c.anda = si; si ? c.vid.play().catch(() => {}) : c.vid.pause(); }
 };
+/* En celular el clip que sale del frente se suelta del todo: cada video en pausa seguía ocupando memoria */
+const soltarClip = (c) => { const v = c.vid; c.vid = null; c.anda = undefined; v.classList.remove("ve"); setTimeout(() => { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); }, 380); };
 const apagarClips = () => cartas.forEach((c) => correr(c, false));
 
 escenario.addEventListener("pointerdown", (e) => { if (e.button) return; delete escenario.dataset.movio; if (filtro === "todos" || medida.chico) jalando = { p: pos, x: e.clientX, g: giro, t: e.timeStamp, u: e.clientX, id: e.pointerId }; });
@@ -158,7 +162,7 @@ $("#filtros").addEventListener("click", (e) => {
   filtro = b.dataset.f; pos = posMeta = 0; encima = null; meta = null; vel = 0; frente = -1;
   $$("#filtros button").forEach((x) => x.setAttribute("aria-pressed", x === b));
   cartas.forEach((c) => { c.estable = false; c.el.tabIndex = filtro === "todos" || c.r.cat === filtro ? 0 : -1; });
-  mundo.classList.toggle("lineal", filtro !== "todos");
+  mundo.classList.toggle("lineal", filtro !== "todos"); if (medida.chico) medir();
   if (filtro !== "todos" && !medida.chico) { const n = REELS.filter((r) => r.cat === filtro).length; $("#ahora small").textContent = `${n} reels`; $("#ahora b").textContent = "Toca uno para verlo"; }
 });
 $("#ahora").addEventListener("click", () => { if (filtro === "todos" || medida.chico) verReel(Math.max(0, frente)); else verReel(REELS.findIndex((r) => r.cat === filtro)); });
