@@ -98,11 +98,12 @@ svg path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;strok
 .tiempo{margin-right:auto;padding-left:4px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .oculta.anda .mandos{opacity:0}.oculta.anda .mandos>*{pointer-events:none}
 @media(hover:none){.mandos{display:flex;flex-direction:column-reverse}.oculta.anda .mandos{opacity:1;background:none}.oculta.anda .mandos>*{pointer-events:auto}.oculta.anda .m-play,.oculta.anda .m-pan,.oculta.anda .tiempo{opacity:0;pointer-events:none}.oculta.anda .linea::-webkit-slider-thumb{opacity:0}.oculta.anda .linea::-moz-range-thumb{opacity:0}.mandos button:hover{background:none}}
-.repro input.linea{color:inherit;-webkit-appearance:none;appearance:none;display:block;width:calc(100% - 12px);height:26px;margin:0 6px;background:none;cursor:pointer;touch-action:none}
-.linea::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--rosa) var(--p,0%),color-mix(in srgb,currentColor 34%,transparent) var(--p,0%))}
-.linea::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--rosa) var(--p,0%),color-mix(in srgb,currentColor 34%,transparent) var(--p,0%))}
-.linea::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.4)}
-.linea::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
+.repro input.linea,.repro input.vol{color:inherit;-webkit-appearance:none;appearance:none;display:block;width:calc(100% - 12px);height:26px;margin:0 6px;background:none;cursor:pointer;touch-action:none}
+.linea::-webkit-slider-runnable-track,.vol::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--rosa) var(--p,0%),color-mix(in srgb,currentColor 34%,transparent) var(--p,0%))}
+.linea::-moz-range-track,.vol::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--rosa) var(--p,0%),color-mix(in srgb,currentColor 34%,transparent) var(--p,0%))}
+.repro input.vol{display:none;width:108px;height:44px;flex:none}.repro.volumen input.vol{display:block}.celular .repro.volumen:not(.llena) .tiempo{display:none}.celular .repro:not(.llena) input.vol{flex:1;width:0}
+.linea::-webkit-slider-thumb,.vol::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+.linea::-moz-range-thumb,.vol::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
 .celular .repro:not(.usada) .gran,.celular .repro:not(.usada) .mandos{display:none}
 .tocar{position:absolute;inset:0;display:flex;align-items:flex-end;gap:12px;padding:16px;color:#fff;font-weight:650;text-align:left;line-height:1.2;background:linear-gradient(transparent 60%,rgba(26,8,23,.86))}
 .tocar svg{width:48px;height:48px;padding:13px;border-radius:50%;background:var(--rosa);flex:none;transition:transform .2s}
@@ -272,6 +273,8 @@ dialog:focus,section:focus{outline:0}dialog::backdrop{background:#22101F}
   .repro:not(.llena) .mandos{opacity:1;inset:calc(100% + 6px) auto auto 50%;translate:-50% 0;width:calc(100vw - 28px);padding:0;background:none;display:flex;flex-direction:row;align-items:center;transition:none}
   .repro:not(.llena) .mandos>div{display:contents}.repro:not(.llena) .mandos>*,.repro:not(.llena) .mandos button{opacity:1!important;pointer-events:auto!important}.repro:not(.llena) .tiempo{opacity:1!important;margin:0 4px 0 6px}
   .repro:not(.llena) .m-play{order:-1}.repro:not(.llena) input.linea{flex:1;width:0;height:44px}.repro:not(.llena) .linea::-webkit-slider-thumb{opacity:1!important;background:currentColor}.repro:not(.llena) .linea::-moz-range-thumb{opacity:1!important;background:currentColor}
+  .repro:not(.llena).volumen .linea,.repro:not(.llena).volumen .tiempo{display:none}.repro:not(.llena) input.vol{flex:1;width:0}.repro:not(.llena) .vol::-webkit-slider-thumb{background:currentColor}.repro:not(.llena) .vol::-moz-range-thumb{background:currentColor}
+  .celular .repro:not(.llena).volumen .linea{display:block}
   .celular{overflow:visible}.celular .repro:not(.llena),.celular .tocar{border-radius:inherit}.celular:has(.usada){margin-bottom:104px}
   .celular .repro:not(.llena) .mandos{width:100%;color:var(--tinta);flex-wrap:wrap;inset:calc(100% + 14px) auto auto 50%}.celular .repro:not(.llena) input.linea{order:-2;flex:0 0 calc(100% - 12px);height:36px}.celular .repro:not(.llena) .tiempo{margin-right:auto}
 }
