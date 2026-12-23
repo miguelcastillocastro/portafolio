@@ -7,7 +7,7 @@ const PROCESO = {
     ["motion-2-3d", "El reloj por dentro", "Es un modelo 3D propio. En esta prueba la cámara entra entre los engranajes, que giran de verdad.", 1],
     ["motion-2-b", "Pieza por pieza", "Cada rueda se modeló con código, con sus dientes calculados para que encajen."]] },
   "motion-3": { con: "Remotion y Three.js", piezas: [
-    ["motion-3-ed", "El editor, de punta a punta", "El muro, las letras y las bombillas son escenas 3D que se encienden desde el código.", 1],
+    ["motion-3-ed", "El editor, de punta a punta", "Veintinueve escenas 3D, cada una con su nombre y su tiempo, sobre la pista de voz, música y efectos.", 1],
     ["motion-3-b", "La luz cuenta la historia", "El mismo letrero apagado, a medio encender y encendido."]] },
   "motion-4": { con: "Remotion", piezas: [
     ["motion-4-ed", "El editor, de punta a punta", "Casi dos minutos de escenas, con su foto, su marcador y sus subtítulos.", 1],
