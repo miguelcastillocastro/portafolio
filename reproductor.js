@@ -73,28 +73,28 @@ function crearReproductor(v, alDeslizar) {
   });
   vol.addEventListener("input", () => { const n = vol.value / 100; v.muted = false; v.volume = n; abreVol(); });
   vol.addEventListener("change", () => { if (+vol.value) volumen = vol.value / 100; });
-  /* Arrastre propio: los navegadores del celular no siguen el dedo en una barra vertical. Funciona sobre la barra y también empezando en el icono */
+  /* Arrastre propio: los navegadores del celular no siguen el dedo en una barra vertical. Funciona sobre la barra y también empezando en el icono.
+     El dedo usa eventos táctiles, que se pueden reservar por completo; el ratón, los de puntero */
   let movio = false, jala = null;
-  const pone = (n) => { n = Math.max(0, Math.min(1, n)); v.muted = false; v.volume = n; };
   const segunY = (y) => { const c = vol.getBoundingClientRect(); pone((c.bottom - 7 - y) / (c.height - 14)); };
-  if (DEJA_VOLUMEN) [cajaVol, bSon].forEach((n) => {
-    n.addEventListener("pointerdown", (e) => {
-      if (e.button || (n === bSon && e.pointerType === "mouse")) return;
-      movio = false; jala = { id: e.pointerId, y: e.clientY, desde: v.muted ? 0 : v.volume }; try { n.setPointerCapture(e.pointerId); } catch {}
-      if (n === cajaVol) { abreVol(); clearTimeout(relojVol); segunY(e.clientY); }
+  const pone = (n) => { v.muted = false; v.volume = Math.max(0, Math.min(1, n)); };
+  const toma = (n, y) => { movio = false; jala = { n, y, desde: v.muted ? 0 : v.volume }; if (n === cajaVol) { abreVol(); clearTimeout(relojVol); segunY(y); } };
+  const lleva = (y) => {
+    if (jala.n === cajaVol) return segunY(y);
+    if (!movio) { if (Math.abs(y - jala.y) < 6) return; movio = true; jala.y = y; abreVol(); clearTimeout(relojVol); }
+    pone(jala.desde + (jala.y - y) / (vol.getBoundingClientRect().height - 14));
+  };
+  const suelta = () => { if (!jala) return; const barra = jala.n === cajaVol; jala = null; if (v.volume) volumen = v.volume; if (barra || movio) abreVol(); if (movio) setTimeout(() => (movio = false), 60); };
+  if (DEJA_VOLUMEN) {
+    [cajaVol, bSon].forEach((n) => {
+      n.addEventListener("touchstart", (e) => { e.stopPropagation(); if (e.touches.length > 1) return; if (n === cajaVol && e.cancelable) e.preventDefault(); toma(n, e.touches[0].clientY); }, { passive: false });
+      n.addEventListener("touchmove", (e) => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (jala) lleva(e.touches[0].clientY); }, { passive: false });
+      ["touchend", "touchcancel"].forEach((t) => n.addEventListener(t, suelta));
     });
-    n.addEventListener("pointermove", (e) => {
-      if (!jala || e.pointerId !== jala.id) return;
-      if (n === cajaVol) return segunY(e.clientY);
-      if (!movio && Math.abs(e.clientY - jala.y) < 6) return;
-      if (!movio) { movio = true; abreVol(); clearTimeout(relojVol); }
-      pone(jala.desde + (jala.y - e.clientY) / (vol.getBoundingClientRect().height - 14));
-    });
-    ["pointerup", "pointercancel"].forEach((t) => n.addEventListener(t, (e) => {
-      if (!jala || e.pointerId !== jala.id) return; jala = null; if (v.volume) volumen = v.volume;
-      if (n === cajaVol || movio) abreVol(); if (movio) setTimeout(() => (movio = false), 60);
-    }));
-  });
+    cajaVol.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" || e.button) return; try { cajaVol.setPointerCapture(e.pointerId); } catch {} toma(cajaVol, e.clientY); });
+    cajaVol.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch" && jala) lleva(e.clientY); });
+    ["pointerup", "pointercancel"].forEach((t) => cajaVol.addEventListener(t, (e) => { if (e.pointerType !== "touch") suelta(); }));
+  }
   document.addEventListener("pointerdown", (e) => { if (ajustando() && !cajaVol.contains(e.target) && !bSon.contains(e.target)) cierraVol(); }, { passive: true });
   v.addEventListener("play", () => { if (v.volume && v.volume !== volumen) v.volume = volumen; });
   bPan.addEventListener("click", pantalla); v.addEventListener("dblclick", () => { if (!dedo) pantalla(); }); w.addEventListener("pointerdown", (e) => { dedo = e.pointerType !== "mouse"; }, { capture: true, passive: true });

@@ -1,3 +1,13 @@
+/* El navegador guarda la página unos minutos. Si ya hay una versión más nueva publicada, se recarga una sola vez al entrar */
+(() => {
+  const mia = new URL(document.currentScript.src).searchParams.get("v");
+  fetch(`version.txt?${Date.now()}`, { cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).then((t) => {
+    t = t.trim(); if (!/^\d+$/.test(t) || +t <= +mia || document.querySelector("dialog[open]")) return;
+    try { if (sessionStorage.getItem("version") === t) return; sessionStorage.setItem("version", t); } catch { return; }
+    location.reload();
+  }).catch(() => {});
+})();
+
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, raiz = document.documentElement;
