@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="estilos.css?v=2">
 <script>try{if(localStorage.getItem('modo')==='noche')document.documentElement.dataset.modo='noche'}catch(e){}</script>
 </head>
 <body>
@@ -131,6 +131,7 @@
 <dialog id="cine" tabindex="-1" aria-labelledby="cine-titulo">
   <div class="cine">
     <div class="cine-barra">
+      <span id="cine-cuenta"></span>
       <button class="redondo" id="previo" type="button" aria-label="Reel anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="redondo" id="siguiente" type="button" aria-label="Reel siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       <button class="redondo" id="cerrar" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -154,9 +155,10 @@
 </dialog>
 
 <div class="aviso" id="aviso" role="status"></div>
-<script src="datos.js"></script>
-<script src="iconos.js"></script>
-<script src="graficas.js"></script>
-<script src="app.js"></script>
+<script src="datos.js?v=2"></script>
+<script src="iconos.js?v=2"></script>
+<script src="graficas.js?v=2"></script>
+<script src="reproductor.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

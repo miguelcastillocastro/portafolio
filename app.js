@@ -170,6 +170,7 @@ medir(); requestAnimationFrame(cuadro);
 
 /* ---------- Reproductor ---------- */
 const video = $("#cine-video"), caja = $("#original");
+crearReproductor(video, (d) => vecino(d)); $$(".celular video").forEach((v) => crearReproductor(v));
 let actual = 0, alto = 0;
 const min = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 /* Abrir un reel suma un paso al historial, así «retroceder» lo cierra y deja a la persona en el inicio en vez de sacarla de la página */
@@ -180,7 +181,7 @@ function colocar(cual) {
   const r = REELS[actual], o = r.original, esOriginal = cual === "original"; version = cual;
   const grande = esOriginal ? o.archivo : r.id, formato = esOriginal ? o.formato : "9 / 16";
   video.poster = `img/${grande}.jpg`; video.src = `videos/${grande}.mp4` + (tiempo[cual] > 0.5 ? `#t=${tiempo[cual].toFixed(1)}` : "");
-  video.style.setProperty("--f", formato); video.setAttribute("aria-label", esOriginal ? `${r.titulo}, video original sin editar` : r.titulo);
+  $(".principal").style.setProperty("--r", formato.split("/").reduce((a, b) => a / b)); video.setAttribute("aria-label", esOriginal ? `${r.titulo}, video original sin editar` : r.titulo);
   $(".cine").classList.toggle("ancho", formato === "16 / 9"); $(".cine").classList.toggle("medio-alto", formato === "3 / 4");
   $("#cine-cat").textContent = esOriginal ? `Original sin editar, ${min(o.seg)}` : `${CATEGORIAS[r.cat]}, ${r.dur}`;
   if (!o) return;
@@ -199,6 +200,8 @@ function verReel(i, sonar = true, historial = true) {
   $$("video").forEach((v) => v !== video && v.pause());
   $("#cine-titulo").textContent = r.titulo; $("#cine-texto").textContent = r.texto; $("#cine-como").textContent = r.como;
   $("#cine-puntos").innerHTML = r.puntos.map((p) => `<li>${p}</li>`).join("");
+  const lista = filtro === "todos" ? REELS : REELS.filter((x) => x.cat === filtro), puesto = lista.indexOf(r);
+  $("#cine-cuenta").textContent = puesto < 0 ? "" : `${puesto + 1} de ${lista.length}`;
   tiempo = { editado: 0, original: 0 }; $(".cine").classList.toggle("solo", !r.original); caja.replaceChildren();
   if (r.original) {
     const o = r.original, m = Math.max(o.seg, r.seg);
@@ -215,7 +218,7 @@ const vecino = (d) => { let j = actual; do j = (j + d + N) % N; while (filtro !=
 $("#previo").addEventListener("click", () => vecino(-1)); $("#siguiente").addEventListener("click", () => vecino(1));
 $("#cerrar").addEventListener("click", () => cine.close());
 cine.addEventListener("click", (e) => { if (e.target === cine) cine.close(); });
-cine.addEventListener("keydown", (e) => { if (e.target.tagName === "VIDEO") return; if (e.key === "ArrowLeft") vecino(-1); if (e.key === "ArrowRight") vecino(1); });
+cine.addEventListener("keydown", (e) => { if (e.target.matches("input")) return; if (e.key === "ArrowLeft") vecino(-1); if (e.key === "ArrowRight") vecino(1); });
 cine.addEventListener("close", () => { video.pause(); video.removeAttribute("src"); video.load(); caja.replaceChildren(); document.body.style.overflow = "";
   if (history.state?.reel) history.back(); else if (REELS.some((r) => "#" + r.id === location.hash)) ruta("#inicio");
   /* Al cerrar, el navegador devuelve el foco a la carta y podría mover la página: se deja como estaba */
@@ -247,7 +250,7 @@ document.addEventListener("click", (e) => {
 const desdeEnlace = () => { const i = reelDelEnlace(); if (i < 0) return; if (!history.state?.reel) { ruta("#inicio"); verReel(i); } else verReel(i, true, false); };
 
 /* ---------- Videos de la página: uno a la vez ---------- */
-$$("[data-video]").forEach((b) => { const v = $("#" + b.dataset.video); v.controls = false; b.addEventListener("click", () => v.play().catch(() => {})); v.addEventListener("play", () => { b.hidden = true; v.controls = true; }); });
+$$("[data-video]").forEach((b) => { const v = $("#" + b.dataset.video); b.addEventListener("click", () => v.play().catch(() => {})); v.addEventListener("play", () => { b.hidden = true; }); });
 $$(".celular video").forEach((v) => v.addEventListener("play", () => $$(".celular video").forEach((o) => o !== v && o.pause())));
 
 /* ---------- Resultados ---------- */

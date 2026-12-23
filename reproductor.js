@@ -1,0 +1,69 @@
+/* Reproductor propio. Reemplaza los controles del navegador (y su menú de descarga) por unos con el estilo de la página.
+   Tocar el video lo pausa o lo sigue, como en Instagram. Los controles se esconden solos mientras se reproduce. */
+const IR = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="l" d="M8.500 5.200c0-.9 1-1.500 1.800-1l10 6.300c.7.500.7 1.500 0 2l-10 6.300c-.8.5-1.800-.1-1.800-1z" transform="translate(-1.500 .5)"/></svg>',
+  pausa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="l" d="M7.500 5h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM14.500 5h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>',
+  otra: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.300-5.200M7 3v4h4"/></svg>',
+  sonido: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="l" d="M4 9.500v5h3.200l4.300 3.700V5.800L7.200 9.500z"/><path d="M15 9.200a4 4 0 0 1 0 5.600M17.600 6.600a7.600 7.600 0 0 1 0 10.800"/></svg>',
+  mudo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="l" d="M4 9.500v5h3.200l4.300 3.700V5.800L7.200 9.500z"/><path d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg>',
+  grande: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',
+  chica: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>',
+};
+
+function crearReproductor(v, alDeslizar) {
+  const w = document.createElement("div"); w.className = "repro"; v.replaceWith(w); w.append(v);
+  v.controls = false; v.disablePictureInPicture = true; v.disableRemotePlayback = true; v.setAttribute("controlslist", "nodownload noplaybackrate noremoteplayback");
+  w.insertAdjacentHTML("beforeend", `<button class="gran" type="button"></button><i class="carga" aria-hidden="true"></i>
+    <div class="mandos"><input class="linea" type="range" min="0" max="1000" value="0" step="1" aria-label="Avanzar en el video">
+      <div><button class="m-play" type="button"></button><span class="tiempo">0:00</span><button class="m-son" type="button"></button><button class="m-pan" type="button"></button></div></div>`);
+  const q = (s) => w.querySelector(s), gran = q(".gran"), linea = q(".linea"), tiempo = q(".tiempo"), bPlay = q(".m-play"), bSon = q(".m-son"), bPan = q(".m-pan");
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  let reloj, arrastra = false, toque = null, deslizo = false;
+
+  const pinta = () => {
+    const anda = !v.paused && !v.ended, t = v.ended ? "Repetir" : anda ? "Pausar" : "Reproducir";
+    w.classList.toggle("anda", anda); gran.innerHTML = v.ended ? IR.otra : IR.play; bPlay.innerHTML = v.ended ? IR.otra : anda ? IR.pausa : IR.play;
+    gran.setAttribute("aria-label", t); bPlay.setAttribute("aria-label", t); gran.tabIndex = -1;
+  };
+  const pintaSon = () => { const m = v.muted || !v.volume; bSon.innerHTML = m ? IR.mudo : IR.sonido; bSon.setAttribute("aria-label", m ? "Activar el sonido" : "Quitar el sonido"); };
+  const avance = () => {
+    const d = v.duration || 0, p = d ? v.currentTime / d : 0;
+    if (!arrastra) linea.value = Math.round(p * 1000);
+    linea.style.setProperty("--p", (arrastra ? linea.value / 10 : p * 100) + "%");
+    tiempo.textContent = d ? `${mmss(v.currentTime)} / ${mmss(Math.round(d))}` : "0:00"; linea.setAttribute("aria-valuetext", tiempo.textContent);
+    if (!v.paused && !v.ended && w.isConnected) requestAnimationFrame(avance);
+  };
+  const muestra = () => { w.classList.remove("oculta"); clearTimeout(reloj); reloj = setTimeout(() => { if (!v.paused && !arrastra && !w.contains(document.activeElement?.matches(":focus-visible") ? document.activeElement : null)) w.classList.add("oculta"); }, 2200); };
+  const alterna = () => { v.paused || v.ended ? v.play().catch(() => {}) : v.pause(); muestra(); };
+  const pantalla = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (w.requestFullscreen) w.requestFullscreen().catch(() => {});
+    else if (v.webkitEnterFullscreen) try { v.webkitEnterFullscreen(); } catch {}
+  };
+
+  ["play", "pause", "ended", "emptied"].forEach((e) => v.addEventListener(e, () => { pinta(); avance(); muestra(); }));
+  ["loadedmetadata", "seeked", "timeupdate"].forEach((e) => v.addEventListener(e, () => v.paused && avance()));
+  v.addEventListener("volumechange", pintaSon);
+  v.addEventListener("waiting", () => w.classList.add("espera")); ["playing", "pause", "canplay", "emptied"].forEach((e) => v.addEventListener(e, () => w.classList.remove("espera")));
+  v.addEventListener("play", () => w.classList.add("usada"));
+  gran.addEventListener("click", alterna); bPlay.addEventListener("click", alterna);
+  v.addEventListener("click", () => { if (deslizo) { deslizo = false; return; } alterna(); });
+  bSon.addEventListener("click", () => { v.muted = !v.muted; if (!v.muted && !v.volume) v.volume = 1; muestra(); });
+  bPan.addEventListener("click", pantalla); v.addEventListener("dblclick", pantalla);
+  document.addEventListener("fullscreenchange", () => { const f = document.fullscreenElement === w; bPan.innerHTML = f ? IR.chica : IR.grande; bPan.setAttribute("aria-label", f ? "Salir de pantalla completa" : "Pantalla completa"); });
+  linea.addEventListener("input", () => { arrastra = true; if (v.duration) v.currentTime = (linea.value / 1000) * v.duration; avance(); muestra(); });
+  linea.addEventListener("change", () => { arrastra = false; avance(); muestra(); });
+  w.addEventListener("pointermove", (e) => e.pointerType === "mouse" && muestra()); w.addEventListener("focusin", muestra);
+  w.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !v.paused && !arrastra) w.classList.add("oculta"); });
+  w.addEventListener("contextmenu", (e) => e.preventDefault());
+  w.addEventListener("keydown", (e) => { const k = e.key.toLowerCase(); if (k === "m") bSon.click(); else if (k === "f") pantalla(); else if (k === "k" || (k === " " && e.target === linea)) { e.preventDefault(); alterna(); } });
+
+  /* Deslizar hacia los lados pasa al reel siguiente o al anterior */
+  if (alDeslizar) {
+    const ini = (e) => { deslizo = false; toque = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; };
+    const fin = (e) => { if (!toque) return; const dx = e.changedTouches[0].clientX - toque.x, dy = e.changedTouches[0].clientY - toque.y; toque = null; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6 && !document.fullscreenElement) { deslizo = true; setTimeout(() => (deslizo = false), 400); alDeslizar(dx < 0 ? 1 : -1); } };
+    [v, gran].forEach((n) => { n.addEventListener("touchstart", ini, { passive: true }); n.addEventListener("touchend", fin, { passive: true }); });
+  }
+  bPan.innerHTML = IR.grande; bPan.setAttribute("aria-label", "Pantalla completa"); pinta(); pintaSon(); avance();
+  return w;
+}
