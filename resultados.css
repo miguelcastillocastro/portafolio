@@ -4,7 +4,7 @@
 .publico{display:grid;grid-template-columns:minmax(330px,.68fr) minmax(0,1.6fr);gap:clamp(22px,3vw,44px);align-items:stretch;margin-top:clamp(28px,3.600vw,48px)}
 .lista-r{display:flex;flex-direction:column;justify-content:space-between}
 .lista-r button{position:relative;flex:1;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:72px;padding:10px 14px 10px 12px;text-align:left;border-radius:18px;transition:background .25s}
-.lista-r button:hover{background:color-mix(in srgb,var(--panel) 55%,transparent)}.lista-r button[aria-pressed=true]{background:var(--panel)}
+.lista-r button:hover{background:rgba(150,110,142,.14)}@supports (color:color-mix(in srgb,red,blue)){.lista-r button:hover{background:color-mix(in srgb,var(--panel) 55%,transparent)}}.lista-r button[aria-pressed=true]{background:var(--panel)}
 .lista-r i{width:30px;height:30px}.lista-r span b{display:block;font-weight:650;line-height:1.25}.lista-r small{display:block;font-size:14px;line-height:1.35;color:var(--suave)}
 .lista-r em{font:800 21px/1 var(--exp);letter-spacing:-.02em;text-align:right;white-space:nowrap}.lista-r em small{font:400 13px/1.3 "Archivo",Arial,sans-serif;letter-spacing:0;margin-top:3px}
 .lista-r button::after{content:"";position:absolute;left:56px;right:14px;bottom:5px;height:2px;border-radius:2px;background:var(--rosa);transform:scaleX(0);transform-origin:left}

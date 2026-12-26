@@ -41,14 +41,14 @@ $("#hablemos").href = `https://wa.me/${numero}`;
 
 /* ---------- El círculo ---------- */
 const N = REELS.length, PASO = 360 / N, rad = Math.PI / 180;
-let fondoVivo = false, detenido = false;
+let fondoVivo = false;
 let filtro = "todos", giro = 32, vel = quieto ? 0 : -70, pausado = quieto, encima = null, jalando = null, meta = null, inclX = 0, inclY = 0, medida = {}, visible = true, frente = -1, ultimo = 0;
 
 const orbitas = $$(".orbita");
 const cartas = REELS.map((r, i) => {
   const b = document.createElement("button");
   b.className = "reel"; b.type = "button"; b.setAttribute("aria-label", `Ver ${r.titulo}, ${CATEGORIAS[r.cat]}`);
-  b.innerHTML = `<img src="img/${r.id}.jpg" alt="" draggable="false"><span class="bruma"></span><span class="rotulo"><small>${CATEGORIAS[r.cat]}</small>${r.titulo}</span>`;
+  b.innerHTML = `<img src="img/${r.id}.jpg" alt="" draggable="false" decoding="async"><span class="bruma"></span><span class="rotulo"><small>${CATEGORIAS[r.cat]}</small>${r.titulo}</span>`;
   b.addEventListener("click", () => { if (!escenario.dataset.movio) verReel(i); });
   b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") encima = i; });
   b.addEventListener("pointerleave", () => { if (encima === i) encima = null; });
@@ -88,12 +88,27 @@ const enFila = (k, n) => {
   return { x: c * w * s * 1.13, y: H * 0.075 + Math.abs(c) * 6, z: -Math.abs(c) * 20, ry: -c * 7, s };
 };
 
+/* Solo se escribe en la página lo que de verdad cambió desde el cuadro anterior */
+const pon = (n, k, v) => { const g = n.puesto || (n.puesto = {}); if (g[k] !== v) { g[k] = v; n.style[k] = v; } };
+/* El bucle se detiene del todo cuando el círculo no se ve y vuelve a arrancar al volver */
+let andando = false;
+const arranca = () => { if (andando) return; andando = true; ultimo = 0; requestAnimationFrame(cuadro); };
+/* Si el equipo no llega a 20 cuadros por segundo durante dos ratos seguidos, se aligera un paso (primero menos clips a la vez, luego ninguno). Si se recupera, vuelve todo. En los demás no cambia nada */
+let nivel = 0, suma = 0, vistos = 0, malos = 0, buenos = 0, vueltas = 0;
+const vigila = (ms) => {
+  if (ms > 400 || document.hidden || !listos) return; vistos++; suma += ms; if (vistos < 80) return;
+  const m = suma / vistos; vistos = suma = 0; malos = m > 50 ? malos + 1 : 0; buenos = nivel && m < 37 ? buenos + 1 : 0;
+  if (malos > 1 && nivel < 3) { nivel++; malos = 0; } else if (buenos > 2 && vueltas < 2) { nivel = buenos = 0; vueltas++; }
+  raiz.classList.toggle("liviano", nivel > 0);
+};
 const cuadro = (ahora) => {
   /* Con un reel abierto, el círculo sigue girando de fondo solo en pantallas grandes, a media velocidad de cuadros. En celular se detiene y lo reemplaza una grabación */
-  if (cine.open && !fondoVivo) { detenido = true; return; }
+  if ((cine.open && !fondoVivo) || !visible) { andando = false; return; }
   requestAnimationFrame(cuadro);
   if (cine.open && ahora - ultimo < 30) return;
-  const dt = Math.min(ahora - ultimo || 16, 50) / 1000; ultimo = ahora;
+  if (nivel > 2 && ahora - ultimo < 30) return;
+  if (ultimo && !cine.open) vigila(ahora - ultimo);
+  const dt = Math.min(ultimo ? ahora - ultimo || 16 : 16, 50) / 1000; ultimo = ahora;
   if (!visible || !medida.W) return;
   const { R, P, tilt, chico } = medida, todos = filtro === "todos", corte = R / P;
   if (todos && !jalando) {
@@ -106,8 +121,8 @@ const cuadro = (ahora) => {
   const sube = ir("sube", todos ? -medida.H * (chico ? 0.015 : 0.09) : 0), fondo = ir("fondo", todos ? -R * 0.32 : 0);
   const tx = ir("tx", t + inclY * (todos ? 5 : 2)), ty = ir("ty", inclX * 5), tz = ir("tz", todos ? -5.5 : 0);
   const base = `perspective(${P}px) translateY(${sube.toFixed(1)}px) translateZ(${fondo.toFixed(1)}px) rotateZ(${tz.toFixed(2)}deg) rotateX(${tx.toFixed(2)}deg) rotateY(${ty.toFixed(2)}deg)`;
-  nombre.style.transform = `perspective(${P}px) translateY(${(sube + (todos ? -medida.H * (chico ? 0.13 : 0.085) : 0)).toFixed(1)}px) translateZ(${(fondo - (todos ? 0 : 140)).toFixed(1)}px) rotateY(${ty.toFixed(2)}deg) translate(-50%,-50%)`;
-  orbitas.forEach((o) => { o.style.transform = `${base} rotateX(90deg) translate(-50%,-50%)`; });
+  pon(nombre, "transform", `perspective(${P}px) translateY(${(sube + (todos ? -medida.H * (chico ? 0.13 : 0.085) : 0)).toFixed(1)}px) translateZ(${(fondo - (todos ? 0 : 140)).toFixed(1)}px) rotateY(${ty.toFixed(2)}deg) translate(-50%,-50%)`);
+  orbitas.forEach((o) => pon(o, "transform", `${base} rotateX(90deg) translate(-50%,-50%)`));
   if (!todos && !jalando) pos += (posMeta - pos) * Math.min(1, dt * 9);
   const grupo = todos ? null : cartas.filter((c) => c.r.cat === filtro), k = Math.min(1, dt * (todos ? 9 : 5.5));
   let mejor = -2, cual = 0;
@@ -132,17 +147,20 @@ const cuadro = (ahora) => {
     const kk = todos && c.estable ? 1 : k;
     c.x += (q.x - c.x) * kk; c.y += (q.y - c.y) * k; c.z += (q.z - c.z) * kk; c.s += (q.s - c.s) * k; c.o += (op - c.o) * k;
     if (todos && !c.estable && Math.abs(q.x - c.x) + Math.abs(q.z - c.z) < 1.5 && Math.abs(d) < 1) c.estable = true;
-    c.el.style.zIndex = Math.round(c.z) + (c.z >= 0 ? 2 : -2);
+    pon(c.el, "zIndex", String(Math.round(c.z) + (c.z >= 0 ? 2 : -2)));
     c.el.style.transform = `${base} translate3d(${c.x.toFixed(2)}px,${c.y.toFixed(2)}px,${c.z.toFixed(2)}px) rotateY(${c.ry.toFixed(2)}deg) scale(${(c.s / medida.nitidez).toFixed(4)}) translate(-50%,-50%)`;
-    c.el.style.opacity = c.o > 0.985 ? "" : c.o.toFixed(3);
-    c.el.style.visibility = c.o < 0.02 ? "hidden" : "";
-    c.bruma.style.opacity = bruma.toFixed(2);
-    correr(c, activo && !quieto && !pausado && !cine.open);
+    pon(c.el, "opacity", c.o > 0.985 ? "" : c.o.toFixed(3));
+    pon(c.el, "visibility", c.o < 0.02 ? "hidden" : "");
+    pon(c.bruma, "opacity", bruma.toFixed(2));
+    correr(c, activo && listos && nivel < 2 && (!nivel || c.i === frente) && !quieto && !pausado && !cine.open);
   });
   if ((todos || chico) && cual !== frente) { frente = cual; $("#ahora small").textContent = CATEGORIAS[REELS[cual].cat] + (todos ? "" : `, ${grupo.findIndex((c) => c.i === cual) + 1} de ${grupo.length}`); $("#ahora b").textContent = REELS[cual].titulo; }
 };
 
 /* Los clips cortos solo se cargan y corren cuando la carta está al frente */
+/* y después de que la página terminó de abrir: primero lo que se ve y se lee, luego el movimiento. Con el ahorro de datos del celular activado no se bajan */
+let listos = false;
+if (!navigator.connection?.saveData) { const ya = () => setTimeout(() => (listos = true), 250); document.readyState === "complete" ? ya() : addEventListener("load", ya, { once: true }); }
 const correr = (c, si) => {
   if (!si && c.vid && medida.chico) return soltarClip(c);
   if (si && !c.vid) {
@@ -182,9 +200,9 @@ $("#filtros").addEventListener("click", (e) => {
 $("#ahora").addEventListener("click", () => { if (filtro === "todos" || medida.chico) verReel(Math.max(0, frente)); else verReel(REELS.findIndex((r) => r.cat === filtro)); });
 const pintarPausa = () => { const b = $("#pausa"); b.innerHTML = pausado ? ICONO.play : ICONO.pausa; b.setAttribute("aria-pressed", pausado); b.setAttribute("aria-label", pausado ? "Reanudar el movimiento" : "Pausar el movimiento"); };
 $("#pausa").addEventListener("click", () => { pausado = !pausado; pintarPausa(); }); pintarPausa();
-new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) apagarClips(); }).observe(escenario);
+new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? arranca() : apagarClips(); }).observe(escenario);
 new ResizeObserver(medir).observe(escenario);
-medir(); requestAnimationFrame(cuadro);
+medir(); arranca();
 
 /* ---------- Reproductor ---------- */
 const video = $("#cine-video"), caja = $("#original");
@@ -276,7 +294,7 @@ function verReel(i, sonar = true, historial = true) {
   if (nuevo) {
     const arriba = scrollY < innerHeight * 0.45, vuela = !quieto && arriba && cartaVisible(cartas[actual]);
     fondoVivo = arriba && !medida.chico && !quieto; raiz.classList.toggle("conaro", arriba && !medida.chico); raiz.classList.toggle("vuela", vuela); raiz.classList.toggle("congrabado", arriba && medida.chico);
-    alto = scrollY; cine.showModal(); cine.focus(); document.body.style.overflow = "hidden"; apagarClips(); pintarModo();
+    alto = scrollY; raiz.classList.add("concine"); cine.showModal(); cine.focus(); document.body.style.overflow = "hidden"; apagarClips(); pintarModo();
     if (arriba && medida.chico && !quieto) aro.play().catch(() => {});
     cine.scrollTop = 0; acomodaVelo(); if (vuela) despega(cartas[actual], r.id);
   } else volando?.fin();
@@ -291,7 +309,7 @@ $("#previo").addEventListener("click", () => vecino(-1)); $("#siguiente").addEve
 $("#cerrar").addEventListener("click", () => cine.close());
 cine.addEventListener("click", (e) => { if (e.target === cine) cine.close(); });
 cine.addEventListener("keydown", (e) => { if (e.target.matches("input")) return; if (e.key === "ArrowLeft") vecino(-1); if (e.key === "ArrowRight") vecino(1); });
-cine.addEventListener("close", () => { aro.pause(); fondoVivo = false; raiz.classList.remove("conaro", "congrabado", "vuela"); if (detenido) { detenido = false; ultimo = 0; requestAnimationFrame(cuadro); } video.pause(); video.removeAttribute("src"); video.load(); caja.replaceChildren(); document.body.style.overflow = ""; pintarModo();
+cine.addEventListener("close", () => { aro.pause(); fondoVivo = false; raiz.classList.remove("conaro", "congrabado", "vuela"); raiz.classList.remove("concine"); if (visible) arranca(); video.pause(); video.removeAttribute("src"); video.load(); caja.replaceChildren(); document.body.style.overflow = ""; pintarModo();
   if (history.state?.reel) history.back(); else if (REELS.some((r) => "#" + r.id === location.hash)) ruta("#inicio");
   /* Al cerrar, el navegador devuelve el foco a la carta y podría mover la página: se deja como estaba */
   $("#inicio").scrollLeft = 0; scrollTo({ top: alto, behavior: "instant" }); aterriza(); });
@@ -322,13 +340,21 @@ document.addEventListener("click", (e) => {
 /* Si alguien entra con el enlace directo a un reel, «retroceder» también lo lleva al inicio */
 const desdeEnlace = () => { const i = reelDelEnlace(); if (i < 0) return; if (!history.state?.reel) { ruta("#inicio"); verReel(i); } else verReel(i, true, false); };
 
+/* ---------- Portadas de los videos de abajo: se piden poco antes de llegar a ellas ---------- */
+{
+  const pide = (v) => { v.poster = v.dataset.poster; v.closest(".celular").style.backgroundImage = `url("${v.dataset.poster}")`; };
+  const ojo = "IntersectionObserver" in window && new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { ojo.unobserve(e.target); pide(e.target.querySelector("video")); } }), { rootMargin: "900px 0px" });
+  const empieza = () => $$(".celular").forEach((c) => (ojo ? ojo.observe(c) : pide($("video", c))));
+  document.readyState === "complete" || scrollY > 200 ? empieza() : addEventListener("load", empieza, { once: true });
+}
+
 /* ---------- Videos de la página: uno a la vez ---------- */
 $$("[data-video]").forEach((b) => { const v = $("#" + b.dataset.video); b.addEventListener("click", () => (movil.matches ? flotar(v) : v.play().catch(() => {}))); v.addEventListener("play", () => { b.hidden = true; }); });
 $$(".celular video").forEach((v) => v.addEventListener("play", () => $$(".celular video").forEach((o) => o !== v && o.pause())));
 
 /* ---------- Resultados ---------- */
 const mil = (n) => n.toLocaleString("es-AR");
-$("#medios").innerHTML = MEDIOS.map((m) => `<article class="medio"><header><img src="${m.logo}" alt=""><div><a href="${m.url}" target="_blank" rel="noopener">${m.nombre}</a><span>${m.cargo}</span></div></header>
+$("#medios").innerHTML = MEDIOS.map((m) => `<article class="medio"><header><img src="${m.logo}" alt="" loading="lazy" decoding="async"><div><a href="${m.url}" target="_blank" rel="noopener">${m.nombre}</a><span>${m.cargo}</span></div></header>
   ${m.redes.map(([n, v, d]) => `<div class="fila"><span>${n} ${d ? `<em>desde ${mil(d)}</em>` : d === 0 ? "<em>desde cero</em>" : ""}</span><b>${mil(v)}</b><div class="barra"><i style="width:${v / 1250}%"></i></div></div>`).join("")}
   <footer><span>${m.desde ? `De ${mil(m.desde)} a` : "En total"}</span><b>${mil(m.total)}</b></footer></article>`).join("");
 if (!quieto) {
@@ -339,6 +365,8 @@ if (!quieto) {
 }
 
 /* ---------- Servicios ---------- */
+/* Los puntos que viajan por el diagrama solo se mueven mientras se ven */
+const alVer = "IntersectionObserver" in window && new IntersectionObserver((es) => es.forEach((e) => { e.target.aLaVista = e.isIntersecting; $$("svg", e.target).forEach((s) => (e.isIntersecting ? s.unpauseAnimations?.() : s.pauseAnimations?.())); }), { rootMargin: "80px 0px" });
 const servicios = $$("[data-servicio]").map((caja) => {
   const id = caja.dataset.servicio, { pasos, centro } = SERVICIOS[id], n = pasos.length, v = $("video", caja), r = 38.5, largo = 2 * Math.PI * r;
   const anillo = document.createElement("div"); anillo.className = "anillo";
@@ -346,7 +374,7 @@ const servicios = $$("[data-servicio]").map((caja) => {
     <div role="tablist" aria-label="Pasos">${pasos.map((p, i) => { const a = (-90 + (i * 360) / n) * rad; return `<button class="nodo" type="button" role="tab" id="${id}-tab-${i}" aria-controls="${id}-detalle" style="left:${50 + r * Math.cos(a)}%;top:${50 + r * Math.sin(a)}%"><b>${i + 1}</b>${p.nombre}</button>`; }).join("")}</div>
     <div class="centro"><p><span class="ciclo-c">${centro}</span><span class="paso-c"></span></p><div><button class="redondo" type="button" aria-label="Paso anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="redondo" type="button" aria-label="Paso siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>`;
   const det = document.createElement("div"); det.className = "detalle"; det.id = `${id}-detalle`; det.setAttribute("role", "tabpanel");
-  caja.append(anillo, det);
+  caja.append(anillo, det); if (alVer) alVer.observe(det);
   const nota = document.createElement("p"); nota.className = "ejemplo"; nota.textContent = "Ejemplo ilustrativo con una marca ficticia. Si reproduces el reel, el círculo avanza con él."; caja.after(nota);
   const nodos = $$(".nodo", anillo), arco = $(".avance", anillo); let paso = 0;
   const pintar = () => {
@@ -354,7 +382,7 @@ const servicios = $$("[data-servicio]").map((caja) => {
     nodos.forEach((b, i) => { b.setAttribute("aria-selected", i === paso); b.tabIndex = i === paso ? 0 : -1; b.classList.toggle("hecho", i < paso); });
     arco.style.strokeDashoffset = n - paso; $(".paso-c", anillo).textContent = p.nombre; det.setAttribute("aria-labelledby", `${id}-tab-${paso}`);
     det.innerHTML = `<h3>${p.titulo}</h3><p>${p.texto}</p><div class="lienzo"></div><div class="recibes"><p><small>Qué recibe tu empresa</small>${p.recibes}</p>${p.apps.length ? `<div class="apps">${p.apps.map(app).join("")}</div>` : ""}</div><button class="ver" type="button">${ICONO.play}Ver este paso en el reel</button>`;
-    GRAFICAS[p.grafica]($(".lienzo", det));
+    GRAFICAS[p.grafica]($(".lienzo", det)); if (alVer && !det.aLaVista) $$("svg", det).forEach((s) => s.pauseAnimations?.());
     $(".ver", det).addEventListener("click", () => { if (movil.matches) return flotar(v, p.seg, false); saltar(p.seg); v.scrollIntoView({ block: "center", behavior: quieto ? "auto" : "smooth" }); });
   };
   const saltar = (s) => { const f = () => { v.currentTime = s + 0.05; v.play().catch(() => {}); }; if (v.readyState) f(); else { v.addEventListener("loadedmetadata", f, { once: true }); v.preload = "auto"; v.load(); } };

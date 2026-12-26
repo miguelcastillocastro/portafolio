@@ -28,14 +28,13 @@
   .oficio h3 button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;font-size:17px;cursor:pointer}
   .oficio h3 button::after,.por-red::after{content:"";width:12px;height:12px;flex:none;background:linear-gradient(var(--lila),var(--lila)) 50%/12px 2px no-repeat,linear-gradient(var(--lila),var(--lila)) 50%/2px 12px no-repeat}
   .oficio h3 button[aria-expanded=true]::after,.por-red[aria-expanded=true]::after{background:linear-gradient(var(--lila),var(--lila)) 50%/12px 2px no-repeat}
-  .oficio p{display:none;margin:0;padding-bottom:15px}.oficio h3:has([aria-expanded=true])+p{display:block}
+  .oficio p{display:none;margin:0;padding-bottom:15px}.oficio h3.abierto+p{display:block}
 
   /* Los reels de los servicios, en pequeño */
   .servicio .titular{gap:14px}.servicio{--mini:clamp(104px,30vw,170px)}
   .taller>.celular{width:auto;margin:5px;border-radius:19px;box-shadow:0 0 0 4px #150912,0 0 0 5.5px rgba(245,181,218,.45)}
   .presenta .celular{border-radius:22px;box-shadow:0 0 0 5px #150912,0 0 0 6.5px rgba(245,181,218,.45),0 26px 44px -26px rgba(20,4,18,.8)}
   .celular .tocar{gap:9px;padding:10px;font-size:15px}.celular .tocar svg{width:38px;height:38px;padding:10px}.celular .tocar span{padding-bottom:9px}.tocar em{display:none}.taller .tocar span{display:none}
-  .celular:has(.usada){margin-bottom:5px}.presenta .celular:has(.usada){margin-bottom:0}
   #v-presentacion,.celular{background-size:cover;background-position:center}
 
   /* El reel junto al círculo: en los redondeles va el número y en el centro, el nombre del paso */
@@ -54,7 +53,7 @@
 /* El video flotante: un poco menos de la mitad del alto de la pantalla */
 .regresa{display:none}
 .celular.fuera .regresa{display:grid;place-items:center;position:absolute;inset:0;padding:10px;border-radius:inherit;background:rgba(42,21,39,.88);color:#FBF3F8;font-size:14px;font-weight:600;line-height:1.3;text-align:center}
-#flota{position:fixed;z-index:28;left:0;top:0;width:min(58vw,48svh*.5625);aspect-ratio:9/16;border-radius:24px;transform-origin:0 0;touch-action:none;user-select:none;-webkit-user-select:none;color:#FBF3F8;background:#150912;box-shadow:0 0 0 5px #150912,0 0 0 6.5px rgba(245,181,218,.6),0 26px 50px -16px #000}
+#flota{position:fixed;z-index:28;left:0;top:0;width:min(58vw,44vh*.5625);width:min(58vw,48svh*.5625);aspect-ratio:9/16;border-radius:24px;transform-origin:0 0;touch-action:none;user-select:none;-webkit-user-select:none;color:#FBF3F8;background:#150912;box-shadow:0 0 0 5px #150912,0 0 0 6.5px rgba(245,181,218,.6),0 26px 50px -16px #000}
 #flota[hidden]{display:none}#sonda{position:absolute;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none}#flota.llevado{box-shadow:0 0 0 5px #150912,0 0 0 8px #F5B5DA,0 34px 60px -14px #000}
 #flota .equis{position:absolute;z-index:4;right:-12px;top:-16px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#F5B5DA;color:#3A1F36;box-shadow:0 0 0 4px #150912}#flota .equis svg{width:20px;height:20px}
 #flota .agarre{position:absolute;z-index:3;left:50%;top:8px;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:#fff;box-shadow:0 0 0 1px rgba(26,8,23,.35);opacity:.85;pointer-events:none}

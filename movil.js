@@ -10,7 +10,7 @@ const movil = matchMedia("(max-width:720px)"), calmo = matchMedia("(prefers-redu
 }
 
 /* ---------- Herramientas: en computadora siempre abiertas, en celular en renglones ---------- */
-const renglones = qq(".oficio h3").map((h, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = h.textContent; b.setAttribute("aria-expanded", !i); h.replaceChildren(b); b.addEventListener("click", () => b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") !== "true")); return b; });
+const renglones = qq(".oficio h3").map((h, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = h.textContent; const pon = (si) => { b.setAttribute("aria-expanded", si); h.classList.toggle("abierto", si); }; pon(!i); h.replaceChildren(b); b.addEventListener("click", () => pon(b.getAttribute("aria-expanded") !== "true")); return b; });
 const segun = () => renglones.forEach((b) => (b.disabled = !movil.matches)); movil.addEventListener("change", segun); segun();
 
 /* ---------- Video flotante: la página se sigue usando mientras se reproduce ---------- */
@@ -18,7 +18,7 @@ const caja = document.createElement("div"); caja.id = "flota"; caja.hidden = tru
 caja.innerHTML = `<i class="agarre" aria-hidden="true"></i><button class="equis" type="button" aria-label="Cerrar el video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
 document.body.append(caja);
 let w = null, casa = null, video = null, x = 0, y = 0, puesto = false, turno = 0, avisado = false; const descartados = new Set(), TECHO = 94, BORDE = 14;
-qq(".celular").forEach((c) => { c.style.backgroundImage = `url("${q("video", c).poster}")`; const b = document.createElement("button"); b.type = "button"; b.className = "regresa"; b.textContent = "Toca para traerlo de vuelta"; b.addEventListener("click", () => cierraVideo()); c.append(b); });
+qq(".celular").forEach((c) => { const b = document.createElement("button"); b.type = "button"; b.className = "regresa"; b.textContent = "Toca para traerlo de vuelta"; b.addEventListener("click", () => cierraVideo()); c.append(b); });
 /* El alto que se usa es el que queda con las barras del navegador a la vista (100svh). Así, cuando reaparecen al subir rápido, no tapan el video aunque el navegador avise tarde */
 const sonda = document.createElement("i"); sonda.id = "sonda"; sonda.setAttribute("aria-hidden", "true"); document.body.append(sonda);
 const altoSeguro = () => Math.min(innerHeight, sonda.offsetHeight || innerHeight);

@@ -11,19 +11,17 @@
 <meta property="og:url" content="https://miguelcastillocastro.github.io/portafolio/">
 <meta property="og:title" content="Miguel Castillo Castro, editor de video y analista de redes">
 <meta property="og:description" content="Mira mis reels de motion graphics, edición y animación, y cómo analizo por qué funcionan.">
-<meta property="og:image" content="https://miguelcastillocastro.github.io/portafolio/img/vista-previa.jpg?v=26">
+<meta property="og:image" content="https://miguelcastillocastro.github.io/portafolio/img/vista-previa.jpg?v=27">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1D0D1A">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235D3758'/%3E%3Cpath d='M7 23V9h5l4 7 4-7h5v14h-4.500v-7L17 22h-2l-3.500-6v7z' fill='%23F5B5DA'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
-<link rel="stylesheet" href="estilos.css?v=26">
-<link rel="stylesheet" href="proceso.css?v=26">
-<link rel="stylesheet" href="resultados.css?v=26">
-<link rel="stylesheet" href="movil.css?v=26">
+<link rel="preload" href="letras/archivo.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+<link rel="stylesheet" href="estilos.css?v=27">
+<link rel="stylesheet" href="proceso.css?v=27">
+<link rel="stylesheet" href="resultados.css?v=27">
+<link rel="stylesheet" href="movil.css?v=27">
 <script>try{if(localStorage.getItem('modo-elegido')==='dia')document.documentElement.dataset.modo='dia'}catch(e){}</script>
 </head>
 <body>
@@ -70,7 +68,7 @@
 
   <section class="sobre" id="sobre-mi">
     <div class="ancho sobre-rejilla">
-      <figure class="retrato"><i></i><img src="img/miguel.webp" width="1000" height="990" alt="Foto de Miguel Castillo Castro"></figure>
+      <figure class="retrato"><i></i><img src="img/miguel.webp" loading="lazy" decoding="async" fetchpriority="low" width="1000" height="990" alt="Foto de Miguel Castillo Castro"></figure>
       <div class="bio">
         <h2>Soy Miguel. Edito el video y también miro qué pasó después de publicarlo.</h2>
         <p>Soy colombiano y vivo en Buenos Aires. Edito videos verticales y reviso los datos para decidir cuál conviene hacer después.</p>
@@ -79,7 +77,7 @@
         <ul class="datos"><li>Residencia permanente en Argentina</li><li>Disponibilidad completa</li><li>Presencial o remoto</li><li>Inglés B1</li></ul>
       </div>
       <div class="presenta">
-        <div class="celular"><video id="v-presentacion" src="videos/presentacion.mp4" poster="img/presentacion.jpg" controls playsinline preload="none"></video><button class="tocar" type="button" data-video="v-presentacion" aria-label="Conóceme en un minuto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Conóceme <em>en un minuto</em></span></button></div>
+        <div class="celular"><video id="v-presentacion" src="videos/presentacion.mp4" data-poster="img/presentacion.jpg" controls playsinline preload="none"></video><button class="tocar" type="button" data-video="v-presentacion" aria-label="Conóceme en un minuto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Conóceme <em>en un minuto</em></span></button></div>
       </div>
       <div class="contactos solo-pc" id="contactos"></div>
     </div>
@@ -117,7 +115,7 @@
         <div><p>¿Sabes en qué segundo la gente deja de ver tus videos? Yo empiezo por ahí. Conecto tus cuentas a Metricool y a Claude, reviso qué rinde más y decidimos juntos qué repetir, qué cambiar y qué dejar de hacer.</p></div>
       </div>
       <div class="taller" data-servicio="analisis">
-        <div class="celular"><video id="v-analisis" src="videos/analisis.mp4" poster="img/analisis.jpg" controls playsinline preload="none"></video><button class="tocar" type="button" data-video="v-analisis" aria-label="Reel de análisis de redes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Ver el reel completo</span></button></div>
+        <div class="celular"><video id="v-analisis" src="videos/analisis.mp4" data-poster="img/analisis.jpg" controls playsinline preload="none"></video><button class="tocar" type="button" data-video="v-analisis" aria-label="Reel de análisis de redes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Ver el reel completo</span></button></div>
       </div>
     </div>
   </section>
@@ -129,7 +127,7 @@
         <div><p>Si todos hablan bien de tu producto, ¿por qué no lo compran? Muchas veces la respuesta ya está en los comentarios. Los reúno con Grok Bot y X Pro, los comparo con lo que hacen en tu página y te entrego una lista de mejoras.</p></div>
       </div>
       <div class="taller" data-tablero>
-        <div class="celular"><video id="v-opinion" src="videos/opinion.mp4" poster="img/opinion.jpg" controls playsinline preload="none"></video><button class="tocar" type="button" data-video="v-opinion" aria-label="Reel de opinión del público"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Ver el reel completo</span></button></div>
+        <div class="celular"><video id="v-opinion" src="videos/opinion.mp4" data-poster="img/opinion.jpg" controls playsinline preload="none"></video><button class="tocar" type="button" data-video="v-opinion" aria-label="Reel de opinión del público"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Ver el reel completo</span></button></div>
       </div>
       <p class="ejemplo">Ejemplo ilustrativo con una marca ficticia.</p>
     </div>
@@ -177,15 +175,15 @@
 </dialog>
 
 <div class="aviso" id="aviso" role="status"></div>
-<script src="datos.js?v=26"></script>
-<script src="iconos.js?v=26"></script>
-<script src="graficas.js?v=26"></script>
-<script src="reproductor.js?v=26"></script>
-<script src="cortes.js?v=26"></script>
-<script src="proceso.js?v=26"></script>
-<script src="app.js?v=26"></script>
-<script src="resultados.js?v=26"></script>
-<script src="vivo.js?v=26"></script>
-<script src="movil.js?v=26"></script>
+<script src="datos.js?v=27"></script>
+<script src="iconos.js?v=27"></script>
+<script src="graficas.js?v=27"></script>
+<script src="reproductor.js?v=27"></script>
+<script src="cortes.js?v=27"></script>
+<script src="proceso.js?v=27"></script>
+<script src="app.js?v=27"></script>
+<script src="resultados.js?v=27"></script>
+<script src="vivo.js?v=27"></script>
+<script src="movil.js?v=27"></script>
 </body>
 </html>
