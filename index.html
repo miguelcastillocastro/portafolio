@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-modo="dia">
+<html lang="es" data-modo="noche">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,18 +11,19 @@
 <meta property="og:url" content="https://miguelcastillocastro.github.io/portafolio/">
 <meta property="og:title" content="Miguel Castillo Castro, editor de video y analista de redes">
 <meta property="og:description" content="Mira mis reels de motion graphics, edición y animación, y cómo analizo por qué funcionan.">
-<meta property="og:image" content="https://miguelcastillocastro.github.io/portafolio/img/vista-previa.jpg">
+<meta property="og:image" content="https://miguelcastillocastro.github.io/portafolio/img/vista-previa.jpg?v=15">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F6EFF5">
+<meta name="theme-color" content="#1D0D1A">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%235D3758'/%3E%3Cpath d='M7 23V9h5l4 7 4-7h5v14h-4.500v-7L17 22h-2l-3.500-6v7z' fill='%23F5B5DA'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
-<link rel="stylesheet" href="estilos.css?v=14">
-<link rel="stylesheet" href="proceso.css?v=14">
-<script>try{if(localStorage.getItem('modo')==='noche')document.documentElement.dataset.modo='noche'}catch(e){}</script>
+<link rel="stylesheet" href="estilos.css?v=15">
+<link rel="stylesheet" href="proceso.css?v=15">
+<link rel="stylesheet" href="resultados.css?v=15">
+<script>try{if(localStorage.getItem('modo-elegido')==='dia')document.documentElement.dataset.modo='dia'}catch(e){}</script>
 </head>
 <body>
 <a class="saltar" href="#sobre-mi">Saltar al contenido</a>
@@ -31,6 +32,7 @@
   <a class="marca" href="#inicio">Miguel Castillo</a>
   <nav id="menu" aria-label="Secciones">
     <a href="#inicio">Reels</a>
+    <a href="#resultados">Resultados</a>
     <a href="#sobre-mi">Sobre mí</a>
     <a href="#analisis">Análisis de redes</a>
     <a href="#opinion">Opinión del público</a>
@@ -62,6 +64,17 @@
         <button class="ahora" id="ahora" type="button"><small></small><b></b></button>
         <button class="redondo" id="pausa" type="button" aria-pressed="false" aria-label="Pausar el movimiento"></button>
       </div>
+    </div>
+  </section>
+
+  <section class="resultados" id="resultados">
+    <div class="ancho">
+      <div class="titular">
+        <h2>Más de 20 millones de reproducciones en cinco reels</h2>
+        <div><p>Los trabajé para Tendencia Política y Musicalify, y sumé uno de Instagram con más de 92.000 me gusta. Toca cada uno para ver a su público y qué parte hice yo.</p></div>
+      </div>
+      <div class="publico" id="publico"></div>
+      <p class="nota">Cifras públicas de cada red, vistas el 26 de diciembre de 2026. Los videos pertenecen a cada medio.</p>
     </div>
   </section>
 
@@ -162,13 +175,14 @@
 </dialog>
 
 <div class="aviso" id="aviso" role="status"></div>
-<script src="datos.js?v=14"></script>
-<script src="iconos.js?v=14"></script>
-<script src="graficas.js?v=14"></script>
-<script src="reproductor.js?v=14"></script>
-<script src="cortes.js?v=14"></script>
-<script src="proceso.js?v=14"></script>
-<script src="app.js?v=14"></script>
-<script src="vivo.js?v=14"></script>
+<script src="datos.js?v=15"></script>
+<script src="iconos.js?v=15"></script>
+<script src="graficas.js?v=15"></script>
+<script src="reproductor.js?v=15"></script>
+<script src="cortes.js?v=15"></script>
+<script src="proceso.js?v=15"></script>
+<script src="app.js?v=15"></script>
+<script src="resultados.js?v=15"></script>
+<script src="vivo.js?v=15"></script>
 </body>
 </html>

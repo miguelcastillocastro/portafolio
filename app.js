@@ -22,7 +22,7 @@ abrir.addEventListener("click", () => abrir.setAttribute("aria-expanded", menu.c
 menu.addEventListener("click", cerrarMenu);
 document.addEventListener("click", (e) => { if (!e.target.closest(".nav")) cerrarMenu(); });
 const pintarModo = () => { const n = raiz.dataset.modo === "noche"; $("#modo").innerHTML = n ? ICONO.sol : ICONO.luna; $("meta[name=theme-color]").content = cine.open ? "#2F1A2C" : n ? "#1D0D1A" : "#F6EFF5"; };
-$("#modo").addEventListener("click", () => { raiz.dataset.modo = raiz.dataset.modo === "noche" ? "dia" : "noche"; try { localStorage.setItem("modo", raiz.dataset.modo); } catch {} pintarModo(); servicios.forEach((s) => s.pintar()); });
+$("#modo").addEventListener("click", () => { raiz.dataset.modo = raiz.dataset.modo === "noche" ? "dia" : "noche"; try { localStorage.setItem("modo-elegido", raiz.dataset.modo); } catch {} pintarModo(); servicios.forEach((s) => s.pintar()); });
 pintarModo();
 
 /* ---------- Contacto ---------- */

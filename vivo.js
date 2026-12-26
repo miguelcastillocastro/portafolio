@@ -67,7 +67,7 @@ const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- Entradas al bajar: solo títulos y bloques, nunca los párrafos sueltos ---------- */
 if (!calmo && "IntersectionObserver" in window) {
-  const n = qq(".bio h2,.datos li,.presenta,.cifra,.medio,.oficio>div,.titular h2,.titular>div,.taller>*,.tablero,.cierre-pie>div,.hablemos").filter((e) => e.getBoundingClientRect().top > innerHeight * 0.9);
+  const n = qq(".bio h2,.datos li,.presenta,.cifra,.medio,.oficio>div,.titular h2,.titular>div,.publico>*,.taller>*,.tablero,.cierre-pie>div,.hablemos").filter((e) => e.getBoundingClientRect().top > innerHeight * 0.9);
   const ojo = new IntersectionObserver((es) => { es.filter((e) => e.isIntersecting).forEach((e, i) => { ojo.unobserve(e.target); e.target.style.transitionDelay = Math.min(i, 5) * 70 + "ms"; e.target.classList.add("entro"); setTimeout(() => { e.target.classList.remove("entra", "entro"); e.target.style.transitionDelay = ""; }, 1300); }); }, { rootMargin: "0px 0px -9% 0px" });
   n.forEach((e) => { e.classList.add("entra"); ojo.observe(e); });
 }
