@@ -3,7 +3,7 @@
 const caja = document.querySelector("#publico"), calmo = matchMedia("(prefers-reduced-motion: reduce)").matches, raton = matchMedia("(hover:hover)").matches, RED_N = { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok" };
 const nf = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, "."), corto = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " M" : Math.round(n / 1000) + " mil");
 caja.innerHTML = `<div class="lista-r" role="group" aria-label="Elegir un reel publicado">${RESULTADOS.map((r, i) => `<button type="button" aria-label="${r.tema}, ${r.medio} en ${RED_N[r.red]}, ${corto(r.vistas || r.gusta)} ${r.vistas ? "de reproducciones" : "me gusta"}"><i>${redSvg(r.red)}</i><span><b>${r.tema}</b><small>${r.medio}, en ${RED_N[r.red]}</small></span><em>${corto(r.vistas || r.gusta)}${r.vistas ? "" : "<small>me gusta</small>"}</em></button>`).join("")}</div>
-  <div class="plaza"><div class="lona-r"><canvas aria-hidden="true"></canvas></div>
+  <div class="plaza"><a class="cuadro-r" target="_blank" rel="noopener"><img alt="" width="540" height="960"></a><div class="lona-r"><canvas aria-hidden="true"></canvas></div>
     <div class="dato-r"><p class="total-r"><b></b><span></span></p><h3></h3><p class="otros"></p><p class="hizo"><b>Qué hice</b> <span></span></p><p class="pie-r"><a class="boton chico" target="_blank" rel="noopener"></a><small></small></p></div></div>`;
 const $ = (s) => caja.querySelector(s), botones = [...caja.querySelectorAll(".lista-r button")], lona = $("canvas"), g = lona.getContext("2d");
 let actual = -1, puntos = [], ancho = 0, alto = 0, paso = 10, cuadro = 0, desde = 0, cuenta = 0, reloj = 0, tocado = false, visto = false, raza = null;
@@ -54,6 +54,7 @@ const elige = (i) => {
   botones.forEach((b, j) => b.setAttribute("aria-pressed", j === i)); $("h3").textContent = r.titulo;
   $(".otros").innerHTML = [r.vistas && [r.gusta, r.red === "facebook" ? "reacciones" : "me gusta"], [r.comentan, "comentarios"], r.comparten && [r.comparten, "compartidos"]].filter(Boolean).map(([n, t]) => `<span><b>${nf(n)}</b> ${t}</span>`).join("");
   $(".hizo span").textContent = r.hice; const a = $(".pie-r a"); a.href = r.url; a.textContent = `Ver el original en ${RED_N[r.red]}`; $(".pie-r small").textContent = r.vistas ? "Cada punto son 10.000 reproducciones" : "Aquí cada punto son 1.000 me gusta";
+  const c = $(".cuadro-r"), f = $(".cuadro-r img"); c.href = r.url; c.setAttribute("aria-label", `${r.titulo}. Ver el original en ${RED_N[r.red]}`); f.src = `img/portada-${r.foto}.webp`; if (!calmo) f.animate([{ opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1 }], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
   numero(r); forma(calmo);
 };
 /* Avanza solo hasta que alguien toca; desde ahí manda la persona */
@@ -64,5 +65,5 @@ caja.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")
 if (raton && !calmo) { lona.addEventListener("pointermove", (e) => { const c = lona.getBoundingClientRect(); raza = { x: e.clientX - c.left, y: e.clientY - c.top }; para(); mueve(); }); lona.addEventListener("pointerleave", () => { raza = null; mueve(); }); }
 new ResizeObserver(mide).observe(lona.parentElement); mide();
 new MutationObserver(() => { if (visto) pinta(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-modo"] });
-new IntersectionObserver(([e]) => { visto = e.isIntersecting; if (visto && actual < 0) { mide(); elige(0); } sigue(); }, { threshold: 0.25 }).observe($(".plaza"));
+new IntersectionObserver(([e]) => { visto = e.isIntersecting; if (visto && actual < 0) { mide(); elige(0); RESULTADOS.forEach((r) => (new Image().src = `img/portada-${r.foto}.webp`)); } sigue(); }, { threshold: 0.25 }).observe($(".plaza"));
 }
