@@ -15,16 +15,17 @@ body{margin:0;background:var(--fondo);color:var(--tinta);font:400 17px/1.6 "Arch
 html.concine,html.concine body{background:#2F1A2C}
 /* Con un reel abierto, lo de atrás no se dibuja: así toda la memoria gráfica queda para el reel */
 html.concine body>:not(dialog):not(.aviso){visibility:hidden}
-/* La excepción es el círculo: en pantallas grandes sigue girando de fondo; en celular solo se ve durante el vuelo y después lo reemplaza una grabación liviana */
+/* La excepción es el círculo: sigue girando de fondo, también en celular */
 html.conaro .inicio,html.vuela .inicio{visibility:visible}
 html.conaro,html.conaro body,html.vuela,html.vuela body{background:#2A1527!important}
 .telon{position:absolute;inset:0;background:#7A4A74;opacity:0;transition:opacity .26s,background-color .46s;pointer-events:none}.conaro .telon,.vuela .telon{opacity:1;background:#2A1527}
 .pie-inicio,.nombre,.orbita{transition:opacity .3s}.conaro .pie-inicio,.vuela .pie-inicio{opacity:0;visibility:hidden}.conaro .nombre,.vuela .nombre{opacity:.16}.conaro .orbita,.vuela .orbita{opacity:.4}
 .conaro .mundo{scale:1.34;translate:0 34px;transition:scale .56s cubic-bezier(.3,.75,.2,1),translate .56s cubic-bezier(.3,.75,.2,1)}
+.girando .bruma,.girando .orbita,.girando .nombre{display:none}.sinaro .mundo{display:none}
 .reel.salio{visibility:hidden!important}.reel.llega{opacity:.011!important}
 .vuelo{position:fixed;z-index:6;left:0;top:0;transform-origin:0 0;border-radius:24px;background-size:cover;background-position:center;box-shadow:0 0 0 1.5px rgba(245,181,218,.4),0 40px 70px -40px #000;pointer-events:none;will-change:transform}.vuelo.vuelve{z-index:50}.sombra{position:fixed;inset:0;z-index:40;background:#2A1527;pointer-events:none}
-#velo,#aro{position:fixed;inset:0;pointer-events:none}#aro{display:none;width:100vw;height:100vh;object-fit:cover;object-position:50% 0}
-.congrabado #aro{display:block;transition:opacity .7s}.vuela #aro{opacity:0}
+#velo{position:fixed;inset:0;pointer-events:none}
+
 h1,h2,h3,p,figure,ul{margin:0;padding:0}
 h2{font:800 clamp(30px,3.9vw,54px)/1.04 var(--exp);font-stretch:118%;letter-spacing:-.025em;text-wrap:balance}
 h3{font:700 19px/1.25 var(--exp);font-stretch:108%;letter-spacing:-.01em}
@@ -300,7 +301,7 @@ dl.hecho{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:18px 0 
   .anillo{width:min(100%,350px)}.nodo{font-size:13px;width:24%}.nodo b{font-size:18px}
   .cierre-pie{grid-template-columns:1fr}
   .cine,.cine.solo,.cine:not(.solo){width:100%;padding:0;display:block}
-  #velo{background:#2F1A2C;bottom:auto;height:100vh}.congrabado #velo{background:rgba(47,26,44,.6)}.congrabado .ficha{background:linear-gradient(rgba(47,26,44,0),rgba(47,26,44,.97) 30px)}.vuela .orbita{visibility:hidden}
+  #velo{background:#2F1A2C;bottom:auto;height:100vh}.conaro #velo{background:rgba(47,26,44,.6)}.conaro .ficha{background:linear-gradient(rgba(47,26,44,0),rgba(47,26,44,.97) 30px)}.vuela .orbita{visibility:hidden}
   .cine-barra{position:sticky;top:0;right:auto;z-index:4;align-items:center;padding:8px 14px;background:#2F1A2C;box-shadow:0 1px rgba(255,255,255,.08)}#cine-cuenta{display:block;margin-right:auto;font-weight:650;font-size:16px}#cerrar{margin-left:10px}
   .principal,.cine.medio-alto .principal{--alto:64svh;display:grid;place-items:center;padding:8px 14px 56px}.principal .repro,.cine.medio-alto .principal .repro{width:calc(var(--alto)*var(--r,.5625));border-radius:20px;box-shadow:0 0 0 1.5px rgba(245,181,218,.3)}
   .cine.ancho:not(.solo){padding-top:0}.cine.ancho .principal .repro{width:100%;border-radius:16px}.cine.ancho .sin-editar .original.alto{width:100%}

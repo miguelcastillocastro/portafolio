@@ -90,8 +90,10 @@ const PROCESO = {
     const nb = Math.round(ancho / 5), son = Array.from({ length: nb }, (_, i) => { const h = Math.max(2, (onda[Math.min(onda.length - 1, Math.floor((i / nb) * onda.length))] / 99) * 36); return `<rect x="${i * 5 + 1}" y="${((38 - h) / 2).toFixed(1)}" width="3" height="${h.toFixed(1)}" rx="1.500"/>`; }).join("");
     return `<div class="tl" style="--tira:url(proceso/${id}-tira.webp);--fotos:${m * foto}px"><div class="tl-cab"><b>${m} cortes en ${mmss(Math.round(dur))}</b><span></span></div><div class="tl-caja" tabindex="0" role="group" aria-label="Línea de tiempo"><div class="tl-pista" style="width:${ancho}px"><div class="tl-regla">${marcas}</div><div class="tl-video" style="height:${alto}px">${bloques}</div><svg class="tl-audio" width="${ancho}" height="38" aria-hidden="true">${son}</svg><div class="tl-cabezal"></div></div></div><p>Toca cualquier corte para saltar a esa escena.</p></div>`;
   };
+  /* La línea de tiempo solo se actualiza mientras está a la vista */
+  const mira = new IntersectionObserver((es) => es.forEach((e) => { if (!tl || e.target !== tl.nodo) return; tl.ve = e.isIntersecting; if (tl.ve) marca(); }), { root: cine, rootMargin: "160px 0px" });
   const marca = () => {
-    if (!tl) return; const t = editado() ? v.currentTime : 0, x = t * tl.px; tl.nodo.classList.toggle("fuera", !editado());
+    if (!tl || !tl.ve) return; const t = editado() ? v.currentTime : 0, x = t * tl.px; tl.nodo.classList.toggle("fuera", !editado());
     tl.cabezal.style.transform = `translateX(${x.toFixed(1)}px)`;
     let k = 0; tl.cortes.forEach((c, i) => { if (t >= c - 0.03) k = i; });
     if (k !== tl.k) { tl.bloques[tl.k]?.classList.remove("ya"); tl.bloques[k].classList.add("ya"); tl.k = k; tl.texto.textContent = `Corte ${k + 1}`; }
@@ -115,7 +117,8 @@ const PROCESO = {
   const dibuja = () => {
     const lugar = caja.querySelector(".tl-lugar"); if (!lugar || !cine.open) { if (lugar) requestAnimationFrame(() => cine.open && dibuja()); return; }
     lugar.innerHTML = linea(); const nodo = lugar.firstElementChild, pista = nodo.querySelector(".tl-caja");
-    tl = { nodo, pista, cabezal: nodo.querySelector(".tl-cabezal"), texto: nodo.querySelector(".tl-cab span"), bloques: [...nodo.querySelectorAll(".tl-video button")], cortes: CORTES[id].cortes, px: parseFloat(nodo.querySelector(".tl-pista").style.width) / CORTES[id].dur, k: -1 };
+    tl = { nodo, pista, cabezal: nodo.querySelector(".tl-cabezal"), texto: nodo.querySelector(".tl-cab span"), bloques: [...nodo.querySelectorAll(".tl-video button")], cortes: CORTES[id].cortes, px: parseFloat(nodo.querySelector(".tl-pista").style.width) / CORTES[id].dur, k: -1, ve: true };
+    mira.disconnect(); mira.observe(nodo);
     nodo.querySelector(".tl-video").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { tocada = 0; salta(+b.dataset.t); } });
     ["pointerdown", "wheel", "touchmove"].forEach((e) => pista.addEventListener(e, () => (tocada = performance.now()), { passive: true }));
     pista.addEventListener("keydown", (e) => e.stopPropagation()); marca();

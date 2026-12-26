@@ -101,11 +101,15 @@ const vigila = (ms) => {
   if (malos > 1 && nivel < 3) { nivel++; malos = 0; } else if (buenos > 2 && vueltas < 2) { nivel = buenos = 0; vueltas++; }
   raiz.classList.toggle("liviano", nivel > 0);
 };
+/* Con un reel abierto, si el equipo no puede con las dos cosas el círculo se queda quieto detrás: lo primero es el video */
+let lento = 0;
+const vigilaFondo = (ms) => { if (ms > 400) return; lento = lento * 0.96 + ms * 0.04; if (lento > 75) { fondoVivo = false; lento = 0; } };
 const cuadro = (ahora) => {
-  /* Con un reel abierto, el círculo sigue girando de fondo solo en pantallas grandes, a media velocidad de cuadros. En celular se detiene y lo reemplaza una grabación */
+  /* Con un reel abierto, el círculo sigue girando de fondo, sin la tarjeta que se está viendo y a media velocidad de cuadros */
   if ((cine.open && !fondoVivo) || !visible) { andando = false; return; }
   requestAnimationFrame(cuadro);
   if (cine.open && ahora - ultimo < 30) return;
+  if (cine.open && ultimo) vigilaFondo(ahora - ultimo);
   if (nivel > 2 && ahora - ultimo < 30) return;
   if (ultimo && !cine.open) vigila(ahora - ultimo);
   const dt = Math.min(ultimo ? ahora - ultimo || 16 : 16, 50) / 1000; ultimo = ahora;
@@ -121,6 +125,7 @@ const cuadro = (ahora) => {
   const sube = ir("sube", todos ? -medida.H * (chico ? 0.015 : 0.09) : 0), fondo = ir("fondo", todos ? -R * 0.32 : 0);
   const tx = ir("tx", t + inclY * (todos ? 5 : 2)), ty = ir("ty", inclX * 5), tz = ir("tz", todos ? -5.5 : 0);
   const base = `perspective(${P}px) translateY(${sube.toFixed(1)}px) translateZ(${fondo.toFixed(1)}px) rotateZ(${tz.toFixed(2)}deg) rotateX(${tx.toFixed(2)}deg) rotateY(${ty.toFixed(2)}deg)`;
+  ultimaBase = base;
   pon(nombre, "transform", `perspective(${P}px) translateY(${(sube + (todos ? -medida.H * (chico ? 0.13 : 0.085) : 0)).toFixed(1)}px) translateZ(${(fondo - (todos ? 0 : 140)).toFixed(1)}px) rotateY(${ty.toFixed(2)}deg) translate(-50%,-50%)`);
   orbitas.forEach((o) => pon(o, "transform", `${base} rotateX(90deg) translate(-50%,-50%)`));
   if (!todos && !jalando) pos += (posMeta - pos) * Math.min(1, dt * 9);
@@ -157,6 +162,33 @@ const cuadro = (ahora) => {
   if ((todos || chico) && cual !== frente) { frente = cual; $("#ahora small").textContent = CATEGORIAS[REELS[cual].cat] + (todos ? "" : `, ${grupo.findIndex((c) => c.i === cual) + 1} de ${grupo.length}`); $("#ahora b").textContent = REELS[cual].titulo; }
 };
 
+/* En celular, con un reel abierto, el círculo sigue girando pero sin gastar procesador: a cada carta se le da de una vez su vuelta completa (40 segundos, a la misma velocidad) y la tarjeta gráfica la recorre sola. Al cerrar, el giro sigue desde donde iba */
+let vuelta = null, ultimaBase = "";
+const suelta360 = () => {
+  if (vuelta || pausado || filtro !== "todos" || !cartas[0].el.animate) return;
+  const { R, P } = medida, T = 40000, corte = R / P, borde = Math.acos(Math.max(-1, Math.min(1, corte))) / rad, t0 = performance.now(), g0 = giro, an = [];
+  cartas.forEach((c) => {
+    const a0 = g0 + c.i * PASO, pasos = new Set(); for (let k = 0; k <= 48; k++) pasos.add(k / 48);
+    /* El instante exacto en que la carta queda de canto y cambia de cara */
+    [borde, -borde].forEach((b) => pasos.add(((((a0 - b) % 360) + 360) % 360) / 360));
+    const mov = [], lista = [...pasos].sort((x, y) => x - y);
+    const detras = (f) => Math.cos((a0 - 360 * f) * rad) < corte;
+    /* La sombra de las de atrás se hace con la propia opacidad de la carta: así no necesita una capa más de memoria por carta */
+    const punto = (f, d) => { const a = a0 - 360 * f, cos = Math.cos(a * rad), x = R * Math.sin(a * rad), z = R * Math.cos(a * rad), y = Math.sin((t0 + f * T) / 1400 + c.i * 1.7) * 5; return { offset: f, opacity: cos > 0.35 ? 1 : 1 - Math.min(0.62, (0.35 - cos) * 0.5), transform: `${ultimaBase} translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) rotateY(${(d ? a + 180 : a).toFixed(2)}deg) scale(${(1 / medida.nitidez).toFixed(4)}) translate(-50%,-50%)` }; };
+    lista.forEach((f, k) => {
+      const antes = k ? detras((lista[k - 1] + f) / 2) : null, luego = k < lista.length - 1 ? detras((f + lista[k + 1]) / 2) : null;
+      if (antes !== null) mov.push(punto(f, antes)); if (luego !== null && luego !== antes) mov.push(punto(f, luego));
+    });
+    an.push(c.el.animate(mov, { duration: T, iterations: Infinity }));
+  });
+  /* Qué carta va delante de cuál: solo se toca cuando dos se cruzan */
+  const orden = () => { const g = g0 - ((performance.now() - t0) / T) * 360, z = cartas.map((c) => R * Math.cos((g + c.i * PASO) * rad)), fila = cartas.map((c, k) => k).sort((x, y) => z[x] - z[y]), atras = fila.filter((k) => z[k] < 0).length; fila.forEach((k, puesto) => pon(cartas[k].el, "zIndex", String(puesto < atras ? (puesto - atras) * 10 : (puesto - atras + 1) * 10))); };
+  orden();
+  /* Cuando el texto del reel ya tapó el círculo, se suelta su memoria; al subir, vuelve donde le toca */
+  let tapado = false; const tapa = () => { const si = cine.scrollTop > innerHeight * 0.42; if (si !== tapado) { tapado = si; raiz.classList.toggle("sinaro", si); } }; cine.addEventListener("scroll", tapa, { passive: true }); raiz.classList.add("girando");
+  vuelta = { fin: () => { clearInterval(reloj); cine.removeEventListener("scroll", tapa); raiz.classList.remove("girando", "sinaro"); giro = g0 - ((performance.now() - t0) / T) * 360; vel = -9; an.forEach((x) => x.cancel()); vuelta = null; } };
+  const reloj = setInterval(orden, 300);
+};
 /* Los clips cortos solo se cargan y corren cuando la carta está al frente */
 /* y después de que la página terminó de abrir: primero lo que se ve y se lee, luego el movimiento. Con el ahorro de datos del celular activado no se bajan */
 let listos = false;
@@ -201,7 +233,7 @@ $("#ahora").addEventListener("click", () => { if (filtro === "todos" || medida.c
 const pintarPausa = () => { const b = $("#pausa"); b.innerHTML = pausado ? ICONO.play : ICONO.pausa; b.setAttribute("aria-pressed", pausado); b.setAttribute("aria-label", pausado ? "Reanudar el movimiento" : "Pausar el movimiento"); };
 $("#pausa").addEventListener("click", () => { pausado = !pausado; pintarPausa(); }); pintarPausa();
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; visible ? arranca() : apagarClips(); }).observe(escenario);
-new ResizeObserver(medir).observe(escenario);
+new ResizeObserver(() => { medir(); if (vuelta) { vuelta.fin(); suelta360(); } }).observe(escenario);
 medir(); arranca();
 
 /* ---------- Reproductor ---------- */
@@ -237,7 +269,7 @@ movil.addEventListener("change", ubicar); ubicar();
 $("#mejores").addEventListener("click", () => { if (filtro !== "todos") $('#filtros [data-f="todos"]').click(); verReel(0); });
 /* ---------- Del círculo a la pantalla y de vuelta ----------
    La tarjeta que se toca vuela hasta el lugar del video, se endereza y crece; al cerrar hace el camino inverso */
-const aro = $("#aro"), velo = $("#velo"), VUELO = 560, REGRESO = 420;
+const velo = $("#velo"), VUELO = 560, REGRESO = 420;
 let volando = null, salio = null, ultimoLugar = null;
 const giroDe = (c) => ((c.ry + 540) % 360) - 180;
 const cartaVisible = (c) => { const b = c.el.getBoundingClientRect(); return scrollY < innerHeight * 0.45 && c.o > 0.5 && c.z > -medida.R * 0.35 && b.right > 20 && b.left < innerWidth - 20 && b.bottom > 60; };
@@ -279,7 +311,7 @@ const aterriza = () => {
 
 function verReel(i, sonar = true, historial = true) {
   actual = (i + N) % N; const r = REELS[actual];
-  $$("video").forEach((v) => v !== video && v !== aro && v.pause());
+  $$("video").forEach((v) => v !== video && v.pause());
   $("#cine-titulo").textContent = r.titulo; $("#cine-tipo").textContent = r.tipo; $("#cine-texto").textContent = r.texto; $("#cine-hice").textContent = r.hice; $("#cine-con").textContent = PROCESO[r.id].con;
   const lista = filtro === "todos" ? REELS : REELS.filter((x) => x.cat === filtro), puesto = lista.indexOf(r);
   $("#cine-cuenta").textContent = puesto < 0 ? "" : `${puesto + 1} de ${lista.length}`;
@@ -293,11 +325,13 @@ function verReel(i, sonar = true, historial = true) {
   const nuevo = !cine.open;
   if (nuevo) {
     const arriba = scrollY < innerHeight * 0.45, vuela = !quieto && arriba && cartaVisible(cartas[actual]);
-    fondoVivo = arriba && !medida.chico && !quieto; raiz.classList.toggle("conaro", arriba && !medida.chico); raiz.classList.toggle("vuela", vuela); raiz.classList.toggle("congrabado", arriba && medida.chico);
+    lento = 33; fondoVivo = arriba && !quieto && !nivel && !medida.chico; raiz.classList.toggle("conaro", arriba); raiz.classList.toggle("vuela", vuela);
     alto = scrollY; raiz.classList.add("concine"); cine.showModal(); cine.focus(); document.body.style.overflow = "hidden"; apagarClips(); pintarModo();
-    if (arriba && medida.chico && !quieto) aro.play().catch(() => {});
     cine.scrollTop = 0; acomodaVelo(); if (vuela) despega(cartas[actual], r.id);
   } else volando?.fin();
+  /* La tarjeta del reel que se está viendo sale del círculo; al pasar a otro, vuelve y sale la siguiente */
+  if (raiz.classList.contains("conaro") && salio !== cartas[actual]) { salio?.el.classList.remove("salio"); salio = cartas[actual]; salio.el.classList.add("salio"); }
+  if (nuevo && raiz.classList.contains("conaro") && medida.chico && !quieto) suelta360();
   cine.scrollTop = 0; if (historial) ruta("#" + r.id, nuevo);
   /* Si la tarjeta viene volando, el video espera a que llegue. El play y la pausa inmediatos guardan el permiso de sonido que da el toque */
   if (sonar) { video.play().catch(() => {}); if (volando) { video.pause(); const este = actual; setTimeout(() => { if (cine.open && actual === este && video.paused && !video.currentTime) video.play().catch(() => {}); }, VUELO + 20); } }
@@ -309,7 +343,8 @@ $("#previo").addEventListener("click", () => vecino(-1)); $("#siguiente").addEve
 $("#cerrar").addEventListener("click", () => cine.close());
 cine.addEventListener("click", (e) => { if (e.target === cine) cine.close(); });
 cine.addEventListener("keydown", (e) => { if (e.target.matches("input")) return; if (e.key === "ArrowLeft") vecino(-1); if (e.key === "ArrowRight") vecino(1); });
-cine.addEventListener("close", () => { aro.pause(); fondoVivo = false; raiz.classList.remove("conaro", "congrabado", "vuela"); raiz.classList.remove("concine"); if (visible) arranca(); video.pause(); video.removeAttribute("src"); video.load(); caja.replaceChildren(); document.body.style.overflow = ""; pintarModo();
+cine.addEventListener("close", () => { fondoVivo = false; raiz.classList.remove("conaro", "vuela", "concine");
+  if (vuelta) { vuelta.fin(); andando = true; ultimo = 0; cuadro(performance.now()); } else if (visible) arranca(); video.pause(); video.removeAttribute("src"); video.load(); caja.replaceChildren(); document.body.style.overflow = ""; pintarModo();
   if (history.state?.reel) history.back(); else if (REELS.some((r) => "#" + r.id === location.hash)) ruta("#inicio");
   /* Al cerrar, el navegador devuelve el foco a la carta y podría mover la página: se deja como estaba */
   $("#inicio").scrollLeft = 0; scrollTo({ top: alto, behavior: "instant" }); aterriza(); });

@@ -25,7 +25,7 @@ const pinta = () => {
 const anda = () => {
   cuadro = 0; let vivo = false; const t = performance.now() - desde;
   for (const p of puntos) {
-    let tx = p.tx, ty = p.ty; if (raza) { const dx = tx - raza.x, dy = ty - raza.y, d = Math.hypot(dx, dy) || 1, R = 62; if (d < R) { tx += (dx / d) * (R - d) * 0.75; ty += (dy / d) * (R - d) * 0.75; } }
+    let tx = p.tx, ty = p.ty; if (raza) { const dx = tx - raza.x, dy = ty - raza.y, d = Math.hypot(dx, dy) || 1, R = Math.min(62, ancho * 0.26); if (d < R) { tx += (dx / d) * (R - d) * 0.75; ty += (dy / d) * (R - d) * 0.75; } }
     if (t < p.d) { vivo = true; continue; }
     p.vx = (p.vx + (tx - p.x) * 0.028) * 0.8; p.vy = (p.vy + (ty - p.y) * 0.028) * 0.8; p.x += p.vx; p.y += p.vy; p.v += (p.tv - p.v) * 0.14;
     if (Math.abs(tx - p.x) + Math.abs(ty - p.y) + Math.abs(p.vx) + Math.abs(p.vy) > 0.25 || Math.abs(p.tv - p.v) > 0.02) vivo = true;
@@ -53,7 +53,7 @@ const elige = (i) => {
   if (i === actual) return; actual = i; const r = RESULTADOS[i];
   botones.forEach((b, j) => b.setAttribute("aria-pressed", j === i)); $("h3").textContent = r.titulo;
   $(".otros").innerHTML = [r.vistas && [r.gusta, r.red === "facebook" ? "reacciones" : "me gusta"], [r.comentan, "comentarios"], r.comparten && [r.comparten, "compartidos"]].filter(Boolean).map(([n, t]) => `<span><b>${nf(n)}</b> ${t}</span>`).join("");
-  $(".hizo span").textContent = r.hice; const a = $(".pie-r a"); a.href = r.url; a.textContent = `Ver el original en ${RED_N[r.red]}`; $(".pie-r small").textContent = r.vistas ? "Cada punto son 10.000 reproducciones" : "Aquí cada punto son 1.000 me gusta";
+  $(".hizo span").textContent = r.hice; const a = $(".pie-r a"); a.href = r.url; a.textContent = `Ver el original en ${RED_N[r.red]}`; $(".pie-r small").textContent = r.vistas ? "Cada punto son 10.000 reproducciones. Tócalos" : "Aquí cada punto son 1.000 me gusta. Tócalos";
   const c = $(".cuadro-r"), f = $(".cuadro-r img"); c.href = r.url; c.setAttribute("aria-label", `${r.titulo}. Ver el original en ${RED_N[r.red]}`); f.src = `img/portada-${r.foto}.webp`; if (!calmo) f.animate([{ opacity: 0, scale: 1.08 }, { opacity: 1, scale: 1 }], { duration: 420, easing: "cubic-bezier(.2,.8,.2,1)" });
   numero(r); forma(calmo);
 };
@@ -62,7 +62,15 @@ const sigue = () => { clearTimeout(reloj); caja.classList.toggle("solo", !tocado
 const para = () => { if (tocado) return; tocado = true; sigue(); };
 botones.forEach((b, i) => b.addEventListener("click", () => { para(); elige(i); }));
 caja.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) para(); }); $(".dato-r").addEventListener("pointerdown", para);
-if (raton && !calmo) { lona.addEventListener("pointermove", (e) => { const c = lona.getBoundingClientRect(); raza = { x: e.clientX - c.left, y: e.clientY - c.top }; para(); mueve(); }); lona.addEventListener("pointerleave", () => { raza = null; mueve(); }); }
+/* La gente se abre donde la tocan y vuelve a su lugar. Con el cursor basta con pasar; con el dedo, un toque la hace saltar y deslizar de lado la va abriendo. Hacia arriba o abajo la página baja como siempre */
+if (!calmo) {
+  const donde = (e) => { const c = lona.getBoundingClientRect(); return { x: e.clientX - c.left, y: e.clientY - c.top }; };
+  const salta = (o) => { const R = ancho * 0.42; for (const p of puntos) { const dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy) || 1; if (d < R) { const f = (1 - d / R) * ancho * 0.075; p.vx += (dx / d) * f; p.vy += (dy / d) * f; } } };
+  lona.addEventListener("pointerdown", (e) => { raza = donde(e); para(); salta(raza); mueve(); });
+  lona.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse" && !raza) return; raza = donde(e); if (raton) para(); mueve(); });
+  const suelta = () => { raza = null; mueve(); };
+  lona.addEventListener("pointerleave", suelta); lona.addEventListener("pointercancel", suelta); lona.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") setTimeout(suelta, 180); });
+}
 new ResizeObserver(mide).observe(lona.parentElement); mide();
 new MutationObserver(() => { if (visto) pinta(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-modo"] });
 new IntersectionObserver(([e]) => { visto = e.isIntersecting; if (visto && actual < 0) { mide(); elige(0); RESULTADOS.forEach((r) => (new Image().src = `img/portada-${r.foto}.webp`)); } sigue(); }, { threshold: 0.25 }).observe($(".plaza"));
