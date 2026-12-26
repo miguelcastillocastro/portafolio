@@ -117,7 +117,7 @@ const SOLO = "Investigué el caso, escribí el texto y edité el video desde cer
 const RESULTADOS = [
   { red: "facebook", medio: "Tendencia Política", foto: "kratos", tema: "Operación Kratos", titulo: "El choque entre el presidente De la Espriella y un detenido", vistas: 8900000, gusta: 220000, comentan: 31000, comparten: 10000, hice: SOLO, url: "https://www.facebook.com/reel/1097591192892927",
     figura: "M12 1C9 3.500 5.500 4.500 2.500 4.500V12c0 5.500 4 9 9.500 11 5.500-2 9.500-5.500 9.500-11V4.500C18.500 4.500 15 3.500 12 1Z" },
-  { red: "tiktok", medio: "Musicalify", foto: "azote", tema: "El baile de «El azote»", titulo: "El baile de «El azote» llega a la Selección Colombia", vistas: 4600000, gusta: 227000, comentan: 384, comparten: 3003, hice: EQUIPO, url: "https://www.tiktok.com/@musicalifyco/video/7654745916326317333",
+  { red: "tiktok", medio: "Musicalify", foto: "azote-original", tema: "El baile de «El azote»", titulo: "El baile de «El azote» llega a la Selección Colombia", vistas: 4600000, gusta: 227000, comentan: 384, comparten: 3003, hice: EQUIPO, url: "https://www.tiktok.com/@musicalifyco/video/7654745916326317333",
     figura: "M8 3.500 22 1V17.500A4 3.500 0 1 1 18.500 14V7.500L11.500 8.800V20A4 3.500 0 1 1 8 16.500Z" },
   { red: "tiktok", medio: "Musicalify", foto: "rosalia", tema: "Rosalía en Bogotá", titulo: "Rosalía sube a una fan embarazada al escenario y revela que tendrá una niña", vistas: 4400000, gusta: 597800, comentan: 440, comparten: 5774, hice: EQUIPO, url: "https://www.tiktok.com/@musicalifyco/video/7663657061271489808",
     figura: "M12 22C5 16.500 1 12.500 1 8a6 6 0 0 1 11-3.300A6 6 0 0 1 23 8c0 4.500-4 8.500-11 14Z" },
