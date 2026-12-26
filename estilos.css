@@ -63,7 +63,8 @@ svg path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;strok
 .mundo.chico .rotulo{display:none}.mundo.chico .orbita.dos{display:none}
 .mundo.chico .reel{box-shadow:0 0 0 calc(1.5px*var(--n,2)) color-mix(in srgb,#fff 60%,transparent)}[data-modo=noche] .mundo.chico .reel{box-shadow:0 0 0 calc(1.5px*var(--n,2)) rgba(245,181,218,.4)}
 .pie-inicio{position:relative;z-index:5;width:min(1240px,100% - 40px);margin:0 auto 26px;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:28px}
-.lema strong{display:block;font:750 21px/1.2 var(--exp);font-stretch:108%;letter-spacing:-.015em;max-width:15em}
+.lema strong{display:block;font:780 27px/1.12 var(--exp);font-stretch:112%;letter-spacing:-.02em;max-width:13em}.lema p{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.boton.claro{background:var(--panel);color:var(--tinta);box-shadow:inset 0 0 0 1px var(--linea)}.boton.claro:hover{background:var(--fondo2)}
 .lema span{display:block;max-width:24em;text-wrap:balance;color:var(--suave);font-size:15px;line-height:1.4;margin-top:6px}
 .filtros{display:flex;gap:4px;padding:5px;border-radius:99px;background:var(--panel);box-shadow:0 14px 34px -18px rgba(60,20,54,.5),inset 0 0 0 1px var(--linea)}
 .filtros button{min-height:44px;padding:0 17px;border-radius:99px;font-weight:600;font-size:15px;white-space:nowrap;transition:background .25s,color .25s}
@@ -82,6 +83,7 @@ svg path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;strok
 .retrato img{position:relative;width:152%;max-width:none;margin-left:-26%;height:auto}
 .bio p{color:var(--suave);margin-top:16px;max-width:62ch}
 .bio h2{font-size:clamp(28px,2.9vw,40px)}
+.datos{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.datos li{padding:7px 14px;border-radius:99px;font-size:15px;font-weight:600;background:var(--panel);box-shadow:inset 0 0 0 1px var(--linea)}
 .celular{position:relative;aspect-ratio:9/16;border-radius:30px;overflow:hidden;background:#150912;box-shadow:0 0 0 7px #150912,0 0 0 8.5px rgba(245,181,218,.45),0 40px 70px -34px rgba(20,4,18,.8)}
 .celular .repro{height:100%;border-radius:0}
 .repro{position:relative;overflow:hidden;background:#150912;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -230,6 +232,8 @@ dialog:focus,section:focus{outline:0}dialog::backdrop{background:#22101F}
 .duraciones{margin-top:16px;font-size:14px}.duraciones div{display:grid;grid-template-columns:4.6em 1fr 2.6em;gap:8px;align-items:center;margin-top:5px}.duraciones i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--gris)}.duraciones .ed i{background:var(--lila)}.duraciones b{text-align:right;font-variant-numeric:tabular-nums}
 .ficha .categoria{color:var(--lila);font-weight:600;font-size:16px;margin-bottom:9px}
 .ficha h2{font-size:clamp(28px,3vw,44px);margin-bottom:18px}.ficha h3{margin:22px 0 6px}
+.ficha h2+.tipo{display:inline-block;margin:-6px 0 18px;padding:6px 13px;border-radius:99px;font-size:15px;font-weight:600;line-height:1.35;color:var(--lila);box-shadow:inset 0 0 0 1.5px rgba(245,181,218,.4)}
+.hecho{display:grid;grid-template-columns:auto 1fr;gap:7px 16px;margin:18px 0 0;font-size:16px;line-height:1.45;max-width:60ch}.hecho dt{font-weight:650}.hecho dd{margin:0;color:var(--suave)}
 .ficha p{color:var(--suave);max-width:60ch}.ficha #cine-texto{color:var(--tinta);font-size:18px;line-height:1.55}
 .ficha ul{list-style:none;margin-top:20px;border-top:1px solid var(--linea)}.ficha li{padding:10px 0;border-bottom:1px solid var(--linea);font-weight:600;font-size:16px;line-height:1.35}
 .aviso{position:fixed;z-index:60;left:50%;bottom:26px;translate:-50% 20px;opacity:0;background:var(--hondo);color:#fff;border-radius:99px;padding:12px 22px;font-weight:600;font-size:15px;pointer-events:none;transition:.25s}.aviso.ve{opacity:1;translate:-50% 0}
@@ -254,7 +258,7 @@ dialog:focus,section:focus{outline:0}dialog::backdrop{background:#22101F}
   .inicio{min-height:660px}
   .pie-inicio{gap:14px;margin-bottom:18px;grid-template-columns:1fr}
   .filtros{width:100%;justify-content:space-between;gap:0}.filtros button{padding:0 11px;font-size:14px;flex:auto}
-  .lema{grid-row:3}.lema strong{max-width:none;font-size:19px}.lema span{font-size:14px;margin-top:4px}
+  .lema{grid-row:3}.lema strong{max-width:none;font-size:23px}.lema span{font-size:14.5px;margin-top:5px;max-width:none}.lema p{margin-top:11px}.lema .boton{flex:1;padding:0 10px;white-space:nowrap}.solo-pc{display:none}
   .frente{justify-content:space-between}.ahora{text-align:left;flex:1}
   .sobre-rejilla{grid-template-columns:1fr;gap:26px}.bio{grid-row:auto}.retrato{width:min(100%,360px);margin-inline:auto}.retrato img{width:124%;margin-left:-12%}
   .presenta{width:min(270px,78%);margin:6px auto 10px}.contactos>div{flex-basis:100%}
@@ -267,7 +271,7 @@ dialog:focus,section:focus{outline:0}dialog::backdrop{background:#22101F}
   .cine-barra{position:sticky;top:0;right:auto;z-index:4;align-items:center;padding:8px 14px;background:#2F1A2C;box-shadow:0 1px rgba(255,255,255,.08)}#cine-cuenta{display:block;margin-right:auto;font-weight:650;font-size:16px}#cerrar{margin-left:10px}
   .principal,.cine.medio-alto .principal{--alto:64svh;display:grid;place-items:center;padding:8px 14px 56px}.principal .repro,.cine.medio-alto .principal .repro{width:calc(var(--alto)*var(--r,.5625));border-radius:20px;box-shadow:0 0 0 1.5px rgba(245,181,218,.3)}
   .cine.ancho:not(.solo){padding-top:0}.cine.ancho .principal .repro{width:100%;border-radius:16px}.cine.ancho .sin-editar .original.alto{width:100%}
-  .sin-editar .original{grid-row:span 2}.sin-editar h3{grid-column:1/-1}.sin-editar .original.alto{width:100%}.cine:not(.solo) .sin-editar{display:grid;max-width:none;padding:18px 16px 4px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto 1fr;column-gap:16px}.sin-editar h3{margin-bottom:10px}.duraciones{margin-top:0}.sin-editar p{margin-top:10px}
+  .sin-editar .original{grid-row:span 2}.sin-editar h3{grid-column:1/-1}.sin-editar .original.alto{width:100%}.cine:not(.solo) .sin-editar{display:grid;max-width:none;padding:2px 0 22px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto 1fr;column-gap:16px}.sin-editar h3{margin-bottom:10px}.duraciones{margin-top:0}.sin-editar p{margin-top:10px}
   .ficha{padding:22px 16px 0}
   /* En celular los mandos van debajo del video, siempre a la vista: nada lo tapa y no parpadean por estar encima */
   .repro:not(.llena){overflow:visible}.repro:not(.llena) video{border-radius:inherit}

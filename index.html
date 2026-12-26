@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Miguel Castillo, portafolio</title>
+<title>Miguel Castillo Castro, editor de video en Buenos Aires</title>
 <meta name="claude:search" content="Portafolio de un editor de video y analista de redes sociales. Un círculo de reels gira en 3D y se puede arrastrar, filtrar por motion graphics, edición y animación, y abrir cada video con su historia y su versión sin editar. Incluye presentación, resultados, contacto y dos servicios explicados con diagramas circulares y gráficas que se tocan. Estilo futurista en ciruela, rosa y lila.">
 <meta name="description" content="Miguel Castillo Castro, editor de video y analista de redes sociales. Reels de motion graphics, edición y animación.">
 <link rel="canonical" href="https://miguelcastillocastro.github.io/portafolio/">
@@ -20,8 +20,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
-<link rel="stylesheet" href="estilos.css?v=11">
-<link rel="stylesheet" href="proceso.css?v=11">
+<link rel="stylesheet" href="estilos.css?v=12">
+<link rel="stylesheet" href="proceso.css?v=12">
 <script>try{if(localStorage.getItem('modo')==='noche')document.documentElement.dataset.modo='noche'}catch(e){}</script>
 </head>
 <body>
@@ -34,6 +34,7 @@
     <a href="#sobre-mi">Sobre mí</a>
     <a href="#analisis">Análisis de redes</a>
     <a href="#opinion">Opinión del público</a>
+    <a href="cv/CV-Miguel-Castillo-Castro.pdf?v=2" target="_blank" rel="noopener">CV</a>
   </nav>
   <button class="redondo" id="modo" type="button" aria-label="Cambiar entre modo claro y modo noche"></button>
   <a class="boton chico" href="#contacto">Contáctame</a>
@@ -51,8 +52,9 @@
     </div>
     <div class="pie-inicio">
       <div class="lema">
-        <strong>Edito videos verticales y analizo por qué funcionan.</strong>
-        <span>Editor de video y analista de redes sociales, en Buenos Aires.</span>
+        <strong>Editor de video y analista de redes sociales</strong>
+        <span>Buenos Aires. Presencial o remoto, con disponibilidad completa.</span>
+        <p><button class="boton chico" id="mejores" type="button">Ver mis mejores reels</button><a class="boton chico claro" href="cv/CV-Miguel-Castillo-Castro.pdf?v=2" target="_blank" rel="noopener">Ver mi CV</a></p>
       </div>
       <div class="filtros" role="group" aria-label="Elegir categoría de reels" id="filtros"></div>
       <div class="frente">
@@ -67,14 +69,15 @@
       <figure class="retrato"><i></i><img src="img/miguel.webp" width="1000" height="990" alt="Foto de Miguel Castillo Castro"></figure>
       <div class="bio">
         <h2>Soy Miguel. Edito el video y también miro qué pasó después de publicarlo.</h2>
-        <p>Soy colombiano, vivo en Buenos Aires y me dedico a dos cosas que casi siempre se contratan por separado: editar videos verticales para redes y analizar los datos que dicen cuáles conviene hacer.</p>
-        <p>Entre febrero de 2025 y diciembre de 2026 trabajé en dos medios digitales colombianos. En Tendencia Política fui editor general, así que hacía videos de principio a fin, escribía notas, armaba el calendario y daba la aprobación final. En Musicalify, un medio de música y entretenimiento, revisaba y corregía los videos, los titulares y las piezas gráficas del equipo.</p>
-        <p>Coordiné a seis personas de redacción y edición, y creé agentes de inteligencia artificial que investigaban en tiempo real qué se hablaba en redes. Ese trabajo antes lo hacíamos a mano. También estudio Psicología en la Universidad de Buenos Aires.</p>
+        <p>Soy colombiano y vivo en Buenos Aires. Edito videos verticales y reviso los datos para decidir cuál conviene hacer después.</p>
+        <p>Fui editor general de Tendencia Política y, al mismo tiempo, editor de contenido en Musicalify. Coordiné a seis personas y creé agentes de inteligencia artificial que investigaban en tiempo real.</p>
+        <p>También estudio Psicología en la Universidad de Buenos Aires.</p>
+        <ul class="datos"><li>Residencia permanente en Argentina</li><li>Disponibilidad completa</li><li>Presencial o remoto</li><li>Inglés B1</li></ul>
       </div>
       <div class="presenta">
         <div class="celular"><video id="v-presentacion" src="videos/presentacion.mp4" poster="img/presentacion.jpg" controls playsinline preload="none"></video><button class="tocar" type="button" data-video="v-presentacion"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Conóceme en un minuto</span></button></div>
       </div>
-      <div class="contactos" id="contactos"></div>
+      <div class="contactos solo-pc" id="contactos"></div>
     </div>
 
     <div class="ancho logros">
@@ -85,7 +88,7 @@
 
     <div class="ancho oficio">
       <div><h3>Edición y animación</h3><p>CapCut, DaVinci Resolve, After Effects, Remotion, HyperFrames, Blender y Canva</p></div>
-      <div><h3>Métricas</h3><p>Meta Business Suite, TikTok Studio, YouTube Studio, Google Analytics y Metricool</p></div>
+      <div><h3>Métricas</h3><p>Metricool, Meta Business Suite, TikTok Studio, YouTube Studio, vidIQ, Google Analytics, Looker Studio, Google Sheets y X Pro</p></div>
       <div><h3>Inteligencia artificial</h3><p>Claude, ElevenLabs, ChatGPT, Grok y Perplexity</p></div>
       <div><h3>Contenido y web</h3><p>Guion, redacción, verificación de fuentes, Notion y WordPress</p></div>
     </div>
@@ -121,8 +124,8 @@
     <div class="ancho">
       <a class="hablemos" id="hablemos" target="_blank" rel="noopener">HABLEMOS</a>
       <div class="cierre-pie">
-        <div><p>Cuéntame qué vende tu empresa y qué te gustaría que pasara con tus redes. Trabajo de forma presencial en Buenos Aires o en remoto.</p>
-        <a class="boton ver-cv" href="cv/CV-Miguel-Castillo-Castro.pdf?v=1" target="_blank" rel="noopener">Ver mi CV</a></div>
+        <div><p>¿Buscas un editor para tu equipo o tienes un proyecto en mente? Escríbeme y lo hablamos.</p>
+        <a class="boton ver-cv" href="cv/CV-Miguel-Castillo-Castro.pdf?v=2" target="_blank" rel="noopener">Ver mi CV</a></div>
         <div class="contactos" id="contactos-pie"></div>
       </div>
     </div>
@@ -148,22 +151,21 @@
     <article class="ficha">
       <p class="categoria" id="cine-cat"></p>
       <h2 id="cine-titulo"></h2>
+      <p class="tipo" id="cine-tipo"></p>
       <p id="cine-texto"></p>
+      <dl class="hecho"><dt>Qué hice</dt><dd id="cine-hice"></dd><dt>Programas</dt><dd id="cine-con"></dd></dl>
       <section id="cine-proceso" aria-label="Por dentro"></section>
-      <h3>Cómo lo hice</h3>
-      <p id="cine-como"></p>
-      <ul id="cine-puntos"></ul>
     </article>
   </div>
 </dialog>
 
 <div class="aviso" id="aviso" role="status"></div>
-<script src="datos.js?v=11"></script>
-<script src="iconos.js?v=11"></script>
-<script src="graficas.js?v=11"></script>
-<script src="reproductor.js?v=11"></script>
-<script src="cortes.js?v=11"></script>
-<script src="proceso.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="datos.js?v=12"></script>
+<script src="iconos.js?v=12"></script>
+<script src="graficas.js?v=12"></script>
+<script src="reproductor.js?v=12"></script>
+<script src="cortes.js?v=12"></script>
+<script src="proceso.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

@@ -2,14 +2,14 @@
    Cada pieza es [archivo de la carpeta proceso, título, explicación, 1 si es un bucle en movimiento]. Los cortes están en cortes.js */
 const CC = '<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>';
 const PROCESO = {
-  "motion-2": { con: "Remotion y Three.js", piezas: [
+  "motion-2": { con: "Remotion, Three.js y ElevenLabs", piezas: [
     ["motion-2-ed", "El editor, de punta a punta", "Veintiséis cortes en treinta segundos. Cada fila es una capa: anuncio, sombra, reloj.", 1],
     ["motion-2-3d", "El reloj por dentro", "Es un modelo 3D propio. En esta prueba la cámara entra entre los engranajes, que giran de verdad.", 1],
     ["motion-2-b", "Pieza por pieza", "Cada rueda se modeló con código, con sus dientes calculados para que encajen."]] },
-  "motion-3": { con: "Remotion y Three.js", piezas: [
+  "motion-3": { con: "Remotion, Three.js y ElevenLabs", piezas: [
     ["motion-3-ed", "El editor, de punta a punta", "Veintinueve escenas 3D, cada una con su nombre y su tiempo, sobre la pista de voz, música y efectos.", 1],
     ["motion-3-b", "La luz cuenta la historia", "El mismo letrero apagado, a medio encender y encendido."]] },
-  "motion-4": { con: "Remotion", piezas: [
+  "motion-4": { con: "Remotion y ElevenLabs", piezas: [
     ["motion-4-ed", "El editor, de punta a punta", "Casi dos minutos de escenas, con su foto, su marcador y sus subtítulos.", 1],
     ["motion-4-b", "Las dos versiones que se contrastan", "A la izquierda, el Milagrómetro de La Silla Vacía. A la derecha, la portada del informe del Gobierno."]],
     creditos: `Música: «Crypto», Kevin MacLeod (incompetech.com), ${CC}. Fuentes: La Silla Vacía, Milagrómetro, y Gobierno de Colombia, informe de los 100 días. Efectos: Mixkit.` },
@@ -34,12 +34,12 @@ const PROCESO = {
     ["edit-4-a", "La idea que quedó", "El archivo solo aparece cuando se lo menciona. El resto es la conversación."],
     ["edit-4-b", "Lo que se descartó", "Un eclipse, un horizonte, títulos de cine. Le quitaban peso a lo que se dice."]],
     creditos: `Entrevista: <a href="https://www.youtube.com/watch?v=EUO8torzUWo" target="_blank" rel="noopener">Tengo un Plan</a>, con Farid Dieck. Archivo: Reeling in The Past, The Ed Sullivan Show, Nanolive y PromoCell. Mapa del eclipse de 1715, Edmond Halley, Wikimedia Commons. Música: «Echoes Of Home», Scott Buckley, licencia Creative Commons con atribución.` },
-  "animacion-1": { con: "Blender, Python y HyperFrames", piezas: [
+  "animacion-1": { con: "Blender, Python, HyperFrames y ElevenLabs", piezas: [
     ["animacion-1-3d", "De la malla a la escena", "La misma calle en tres estados: las líneas, los volúmenes y el resultado. A la derecha, lo que ve la cámara.", 1],
     ["animacion-1-ed", "El montaje, de punta a punta", "Los trece planos, los subtítulos y la voz en la línea de tiempo.", 1],
     ["animacion-1-3d2", "Personajes con huesos", "Las líneas grises son el esqueleto que mueve a cada personaje 2D dentro del callejón 3D.", 1]],
     creditos: "Es un ejercicio de recreación. La historia visual, las cámaras y los colores se estudiaron a partir de un video de referencia, y cada escenario y personaje se volvió a dibujar y animar desde cero." },
-  "animacion-2": { con: "Remotion", piezas: [
+  "animacion-2": { con: "Remotion y ElevenLabs", piezas: [
     ["animacion-2-ed", "El editor, de punta a punta", "Cada frase del detective es un audio propio, y la escena se mueve con ella.", 1],
     ["animacion-2-b", "De mi foto al detective", "El pelo, los lentes y la cara salieron de una foto mía. Después se puso el sombrero."],
     ["animacion-2-c", "El elenco", "Los personajes se arman con piezas dibujadas píxel por píxel."]] },
@@ -107,7 +107,7 @@ const PROCESO = {
 
   window.pintarProceso = (nuevo) => {
     id = nuevo; const p = PROCESO[id]; oculta(); ojo.disconnect(); tl = null; caja.hidden = !p; if (!p) return; piezas = p.piezas;
-    caja.innerHTML = `<h3>Por dentro</h3><p>Hecho con ${p.con}.</p><div class="tl-lugar"></div><div class="proceso">${piezas.map((q, i) => `<figure${q[0] === "motion-2-3d" ? ' class="alta"' : ""}><button type="button" data-i="${i}" aria-label="Ampliar: ${q[1]}">${medio(q)}</button><figcaption><b>${q[1]}</b>${q[2]}</figcaption></figure>`).join("")}</div>${p.creditos ? `<details class="creditos"><summary>Créditos y fuentes</summary><p>${p.creditos}</p></details>` : ""}`;
+    caja.innerHTML = `<h3>Por dentro</h3><div class="tl-lugar"></div><div class="proceso">${piezas.map((q, i) => `<figure${q[0] === "motion-2-3d" ? ' class="alta"' : ""}><button type="button" data-i="${i}" aria-label="Ampliar: ${q[1]}">${medio(q)}</button><figcaption><b>${q[1]}</b>${q[2]}</figcaption></figure>`).join("")}</div>${p.creditos ? `<details class="creditos"><summary>Créditos y fuentes</summary><p>${p.creditos}</p></details>` : ""}`;
     caja.querySelectorAll("button[data-i]").forEach((b) => b.addEventListener("click", () => abre(+b.dataset.i, b)));
     caja.querySelectorAll(".proceso video").forEach((x) => { x.muted = true; ojo.observe(x); });
     dibuja();

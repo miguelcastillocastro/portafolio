@@ -41,7 +41,7 @@ $("#hablemos").href = `https://wa.me/${numero}`;
 
 /* ---------- El círculo ---------- */
 const N = REELS.length, PASO = 360 / N, rad = Math.PI / 180;
-let filtro = "todos", giro = 40, vel = quieto ? 0 : -70, pausado = quieto, encima = null, jalando = null, meta = null, inclX = 0, inclY = 0, medida = {}, visible = true, frente = -1, ultimo = 0;
+let filtro = "todos", giro = 32, vel = quieto ? 0 : -70, pausado = quieto, encima = null, jalando = null, meta = null, inclX = 0, inclY = 0, medida = {}, visible = true, frente = -1, ultimo = 0;
 
 const orbitas = $$(".orbita");
 const cartas = REELS.map((r, i) => {
@@ -209,11 +209,14 @@ function colocar(cual) {
     cine.scrollTo({ top: 0, behavior: quieto ? "auto" : "smooth" }); $("button", caja).focus({ preventScroll: true }); video.play().catch(() => {});
   });
 }
+/* En celular, el título va antes que el video original; en pantallas grandes, el original tiene su propia columna */
+const movil = matchMedia("(max-width:720px)"), sinEditar = $("#sin-editar"), ubicar = () => { movil.matches ? $("#cine-tipo").after(sinEditar) : $(".cine .ficha").before(sinEditar); };
+movil.addEventListener("change", ubicar); ubicar();
+$("#mejores").addEventListener("click", () => { if (filtro !== "todos") $('#filtros [data-f="todos"]').click(); verReel(0); });
 function verReel(i, sonar = true, historial = true) {
   actual = (i + N) % N; const r = REELS[actual];
   $$("video").forEach((v) => v !== video && v.pause());
-  $("#cine-titulo").textContent = r.titulo; $("#cine-texto").textContent = r.texto; $("#cine-como").textContent = r.como;
-  $("#cine-puntos").innerHTML = r.puntos.map((p) => `<li>${p}</li>`).join("");
+  $("#cine-titulo").textContent = r.titulo; $("#cine-tipo").textContent = r.tipo; $("#cine-texto").textContent = r.texto; $("#cine-hice").textContent = r.hice; $("#cine-con").textContent = PROCESO[r.id].con;
   const lista = filtro === "todos" ? REELS : REELS.filter((x) => x.cat === filtro), puesto = lista.indexOf(r);
   $("#cine-cuenta").textContent = puesto < 0 ? "" : `${puesto + 1} de ${lista.length}`;
   window.pintarProceso?.(r.id);
