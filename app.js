@@ -41,6 +41,7 @@ $("#hablemos").href = `https://wa.me/${numero}`;
 
 /* ---------- El círculo ---------- */
 const N = REELS.length, PASO = 360 / N, rad = Math.PI / 180;
+let fondoVivo = false, detenido = false;
 let filtro = "todos", giro = 32, vel = quieto ? 0 : -70, pausado = quieto, encima = null, jalando = null, meta = null, inclX = 0, inclY = 0, medida = {}, visible = true, frente = -1, ultimo = 0;
 
 const orbitas = $$(".orbita");
@@ -88,9 +89,12 @@ const enFila = (k, n) => {
 };
 
 const cuadro = (ahora) => {
+  /* Con un reel abierto, el círculo sigue girando de fondo solo en pantallas grandes, a media velocidad de cuadros. En celular se detiene y lo reemplaza una grabación */
+  if (cine.open && !fondoVivo) { detenido = true; return; }
   requestAnimationFrame(cuadro);
+  if (cine.open && ahora - ultimo < 30) return;
   const dt = Math.min(ahora - ultimo || 16, 50) / 1000; ultimo = ahora;
-  if (!visible || cine.open || !medida.W) return;
+  if (!visible || !medida.W) return;
   const { R, P, tilt, chico } = medida, todos = filtro === "todos", corte = R / P;
   if (todos && !jalando) {
     if (meta !== null) { const d = ((((meta - giro) % 360) + 540) % 360) - 180; giro += d * Math.min(1, dt * 5); if (Math.abs(d) < 0.3) meta = document.activeElement?.classList.contains("reel") ? meta : null; vel = 0; }
@@ -133,7 +137,7 @@ const cuadro = (ahora) => {
     c.el.style.opacity = c.o > 0.985 ? "" : c.o.toFixed(3);
     c.el.style.visibility = c.o < 0.02 ? "hidden" : "";
     c.bruma.style.opacity = bruma.toFixed(2);
-    correr(c, activo && !quieto && !pausado);
+    correr(c, activo && !quieto && !pausado && !cine.open);
   });
   if ((todos || chico) && cual !== frente) { frente = cual; $("#ahora small").textContent = CATEGORIAS[REELS[cual].cat] + (todos ? "" : `, ${grupo.findIndex((c) => c.i === cual) + 1} de ${grupo.length}`); $("#ahora b").textContent = REELS[cual].titulo; }
 };
@@ -213,9 +217,51 @@ function colocar(cual) {
 const movil = matchMedia("(max-width:720px)"), sinEditar = $("#sin-editar"), ubicar = () => { movil.matches ? $("#cine-tipo").after(sinEditar) : $(".cine .ficha").before(sinEditar); };
 movil.addEventListener("change", ubicar); ubicar();
 $("#mejores").addEventListener("click", () => { if (filtro !== "todos") $('#filtros [data-f="todos"]').click(); verReel(0); });
+/* ---------- Del círculo a la pantalla y de vuelta ----------
+   La tarjeta que se toca vuela hasta el lugar del video, se endereza y crece; al cerrar hace el camino inverso */
+const aro = $("#aro"), velo = $("#velo"), VUELO = 560, REGRESO = 420;
+let volando = null, salio = null, ultimoLugar = null;
+const giroDe = (c) => ((c.ry + 540) % 360) - 180;
+const cartaVisible = (c) => { const b = c.el.getBoundingClientRect(); return scrollY < innerHeight * 0.45 && c.o > 0.5 && c.z > -medida.R * 0.35 && b.right > 20 && b.left < innerWidth - 20 && b.bottom > 60; };
+/* En celular la tarjeta que vuela se dibuja a la mitad y se agranda: ocupa la cuarta parte de memoria y en movimiento no se nota */
+const fina = () => (medida.chico ? 2 : 1);
+const alAire = (id, r) => { const f = document.createElement("div"); f.className = "vuelo"; const m = fina(); f.style.cssText = `width:${r.width / m}px;height:${r.height / m}px;border-radius:${(movil.matches ? 20 : 24) / m}px;background-image:url(img/${id}.jpg)`; return f; };
+const pose = (cx, cy, s, rz, ry) => `translate(${cx.toFixed(1)}px,${cy.toFixed(1)}px) perspective(1400px) rotateZ(${rz.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${(s * fina()).toFixed(4)}) translate(-50%,-50%)`;
+const lugarVideo = () => $(".principal .repro").getBoundingClientRect();
+/* Morado casi sólido detrás de lo que se lee; el círculo asoma por los bordes */
+const acomodaVelo = () => {
+  if (!cine.open) return;
+  const l = $$(".cine>.principal,.cine>.sin-editar,.cine>.ficha").map((e) => e.getBoundingClientRect()).filter((b) => b.width); velo.style.setProperty("--i", Math.min(...l.map((b) => b.left)) + "px"); velo.style.setProperty("--d", Math.max(...l.map((b) => b.right)) + "px");
+};
+new ResizeObserver(acomodaVelo).observe($(".cine"));
+const despega = (c, id) => {
+  const de = c.el.getBoundingClientRect(), ry = giroDe(c), a = lugarVideo(), f = alAire(id, a), principal = $(".principal .repro");
+  cine.append(f); principal.style.visibility = "hidden"; salio = c; c.el.classList.add("salio"); raiz.classList.add("vuela");
+  const an = f.animate([{ transform: pose(de.left + de.width / 2, de.top + de.height / 2, de.height / a.height, filtro === "todos" ? -5.5 : 0, ry) }, { transform: pose(a.left + a.width / 2, a.top + a.height / 2, 1, 0, 0) }], { duration: VUELO, easing: "cubic-bezier(.3,.75,.2,1)", fill: "both" });
+  velo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: VUELO, easing: "ease-out" });
+  $$(".cine .ficha,.cine>.sin-editar,.cine-barra").forEach((e) => e.animate([{ opacity: 0, translate: e.matches(".cine-barra") ? "0 0" : movil.matches ? "0 26px" : "26px 0" }, { opacity: 1, translate: "0 0" }], { duration: 420, delay: 240, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }));
+  volando = { fin: () => { if (!volando) return; volando = null; an.cancel(); f.remove(); principal.style.visibility = ""; raiz.classList.remove("vuela"); } };
+  an.finished.then(() => volando?.fin(), () => {});
+};
+/* Al cerrar: se guarda dónde estaba el video y la tarjeta vuelve a su sitio en el círculo */
+const anotaLugar = () => { ultimoLugar = cine.open && !volando ? { r: lugarVideo(), id: REELS[actual].id, version } : null; };
+{ const cierra = cine.close.bind(cine); cine.close = () => { anotaLugar(); cierra(); }; cine.addEventListener("cancel", anotaLugar); }
+const aterriza = () => {
+  const u = ultimoLugar, c = cartas[actual]; ultimoLugar = null; volando?.fin(); const suelta = () => { salio?.el.classList.remove("salio", "llega"); salio = null; };
+  if (quieto || !u || u.version !== "editado" || scrollY > innerHeight * 0.45 || u.r.bottom < 40 || u.r.top > innerHeight - 40) return suelta();
+  if (salio && salio !== c) suelta();
+  const f = alAire(u.id, u.r), sombra = document.createElement("div"); sombra.className = "sombra"; f.classList.add("vuelve"); document.body.append(sombra, f);
+  const cx = u.r.left + u.r.width / 2, cy = u.r.top + u.r.height / 2, cerca = cartaVisible(c), b = c.el.getBoundingClientRect();
+  /* La carta real se dibuja casi invisible mientras la otra vuela: así ya está lista cuando llega */
+  if (cerca) { suelta(); salio = c; c.el.classList.add("llega"); }
+  sombra.animate([{ opacity: 1 }, { opacity: 0 }], { duration: REGRESO, easing: "ease-out", fill: "both" });
+  f.animate(cerca ? [{ transform: pose(cx, cy, 1, 0, 0) }, { transform: pose(b.left + b.width / 2, b.top + b.height / 2, b.height / u.r.height, filtro === "todos" ? -5.5 : 0, giroDe(c)) }] : [{ transform: pose(cx, cy, 1, 0, 0), opacity: 1 }, { transform: pose(cx, cy, 0.7, 0, 0), opacity: 0 }], { duration: REGRESO, easing: "cubic-bezier(.35,.1,.2,1)", fill: "both" })
+    .finished.catch(() => {}).then(() => { suelta(); sombra.remove(); setTimeout(() => f.remove(), 90); });
+};
+
 function verReel(i, sonar = true, historial = true) {
   actual = (i + N) % N; const r = REELS[actual];
-  $$("video").forEach((v) => v !== video && v.pause());
+  $$("video").forEach((v) => v !== video && v !== aro && v.pause());
   $("#cine-titulo").textContent = r.titulo; $("#cine-tipo").textContent = r.tipo; $("#cine-texto").textContent = r.texto; $("#cine-hice").textContent = r.hice; $("#cine-con").textContent = PROCESO[r.id].con;
   const lista = filtro === "todos" ? REELS : REELS.filter((x) => x.cat === filtro), puesto = lista.indexOf(r);
   $("#cine-cuenta").textContent = puesto < 0 ? "" : `${puesto + 1} de ${lista.length}`;
@@ -227,9 +273,16 @@ function verReel(i, sonar = true, historial = true) {
   }
   colocar("editado");
   const nuevo = !cine.open;
-  if (nuevo) { alto = scrollY; cine.showModal(); cine.focus(); document.body.style.overflow = "hidden"; apagarClips(); pintarModo(); }
+  if (nuevo) {
+    const arriba = scrollY < innerHeight * 0.45, vuela = !quieto && arriba && cartaVisible(cartas[actual]);
+    fondoVivo = arriba && !medida.chico && !quieto; raiz.classList.toggle("conaro", arriba && !medida.chico); raiz.classList.toggle("vuela", vuela); raiz.classList.toggle("congrabado", arriba && medida.chico);
+    alto = scrollY; cine.showModal(); cine.focus(); document.body.style.overflow = "hidden"; apagarClips(); pintarModo();
+    if (arriba && medida.chico && !quieto) aro.play().catch(() => {});
+    cine.scrollTop = 0; acomodaVelo(); if (vuela) despega(cartas[actual], r.id);
+  } else volando?.fin();
   cine.scrollTop = 0; if (historial) ruta("#" + r.id, nuevo);
-  if (sonar) video.play().catch(() => {});
+  /* Si la tarjeta viene volando, el video espera a que llegue. El play y la pausa inmediatos guardan el permiso de sonido que da el toque */
+  if (sonar) { video.play().catch(() => {}); if (volando) { video.pause(); const este = actual; setTimeout(() => { if (cine.open && actual === este && video.paused && !video.currentTime) video.play().catch(() => {}); }, VUELO + 20); } }
 }
 window.abrirReel = (id) => verReel(REELS.findIndex((r) => r.id === id));
 /* Anterior y siguiente respetan la categoría elegida */
@@ -238,10 +291,10 @@ $("#previo").addEventListener("click", () => vecino(-1)); $("#siguiente").addEve
 $("#cerrar").addEventListener("click", () => cine.close());
 cine.addEventListener("click", (e) => { if (e.target === cine) cine.close(); });
 cine.addEventListener("keydown", (e) => { if (e.target.matches("input")) return; if (e.key === "ArrowLeft") vecino(-1); if (e.key === "ArrowRight") vecino(1); });
-cine.addEventListener("close", () => { video.pause(); video.removeAttribute("src"); video.load(); caja.replaceChildren(); document.body.style.overflow = ""; pintarModo();
+cine.addEventListener("close", () => { aro.pause(); fondoVivo = false; raiz.classList.remove("conaro", "congrabado", "vuela"); if (detenido) { detenido = false; ultimo = 0; requestAnimationFrame(cuadro); } video.pause(); video.removeAttribute("src"); video.load(); caja.replaceChildren(); document.body.style.overflow = ""; pintarModo();
   if (history.state?.reel) history.back(); else if (REELS.some((r) => "#" + r.id === location.hash)) ruta("#inicio");
   /* Al cerrar, el navegador devuelve el foco a la carta y podría mover la página: se deja como estaba */
-  $("#inicio").scrollLeft = 0; scrollTo({ top: alto, behavior: "instant" }); });
+  $("#inicio").scrollLeft = 0; scrollTo({ top: alto, behavior: "instant" }); aterriza(); });
 const reelDelEnlace = () => REELS.findIndex((r) => "#" + r.id === location.hash);
 /* «Atrás» en toda la página: primero cierra el reel, después sube al inicio y solo desde el inicio, con un segundo toque, sale.
    Para eso se guarda un paso en el historial apenas la persona toca algo; los navegadores ignoran los pasos creados sin un toque */

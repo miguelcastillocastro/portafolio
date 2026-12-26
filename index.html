@@ -20,8 +20,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
-<link rel="stylesheet" href="estilos.css?v=13">
-<link rel="stylesheet" href="proceso.css?v=13">
+<link rel="stylesheet" href="estilos.css?v=14">
+<link rel="stylesheet" href="proceso.css?v=14">
 <script>try{if(localStorage.getItem('modo')==='noche')document.documentElement.dataset.modo='noche'}catch(e){}</script>
 </head>
 <body>
@@ -43,6 +43,7 @@
 
 <main>
   <section class="inicio" id="inicio">
+    <div class="telon" aria-hidden="true"></div>
     <h1 class="oculto">Miguel Castillo Castro, editor de video y analista de redes sociales</h1>
     <div class="escenario" id="escenario">
       <div class="mundo" id="mundo">
@@ -133,6 +134,8 @@
 <footer><div class="ancho"><span>Miguel Castillo Castro, 2026</span><a href="#inicio">Volver a los reels</a></div></footer>
 
 <dialog id="cine" tabindex="-1" aria-labelledby="cine-titulo">
+  <video id="aro" src="fondo/aro.mp4" poster="fondo/aro.webp" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1" aria-hidden="true"></video>
+  <div id="velo" aria-hidden="true"></div>
   <div class="cine">
     <div class="cine-barra">
       <span id="cine-cuenta"></span>
@@ -159,13 +162,13 @@
 </dialog>
 
 <div class="aviso" id="aviso" role="status"></div>
-<script src="datos.js?v=13"></script>
-<script src="iconos.js?v=13"></script>
-<script src="graficas.js?v=13"></script>
-<script src="reproductor.js?v=13"></script>
-<script src="cortes.js?v=13"></script>
-<script src="proceso.js?v=13"></script>
-<script src="app.js?v=13"></script>
-<script src="vivo.js?v=13"></script>
+<script src="datos.js?v=14"></script>
+<script src="iconos.js?v=14"></script>
+<script src="graficas.js?v=14"></script>
+<script src="reproductor.js?v=14"></script>
+<script src="cortes.js?v=14"></script>
+<script src="proceso.js?v=14"></script>
+<script src="app.js?v=14"></script>
+<script src="vivo.js?v=14"></script>
 </body>
 </html>
