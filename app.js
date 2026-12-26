@@ -304,7 +304,7 @@ const guardar = () => { const u = navigator.userActivation; if (history.state ||
 ["pointerup", "touchend", "click", "keydown"].forEach((t) => addEventListener(t, guardar, { capture: true, passive: true }));
 addEventListener("scroll", () => { if (scrollY > innerHeight * 0.4) guardar(); }, { passive: true });
 const alNavegar = (e) => {
-  if (window.cierraVideo?.()) return;
+  if (e.type === "popstate" && !cine.open && window.cierraVideo?.()) return guardar();
   const i = reelDelEnlace();
   if (i >= 0) { if (!cine.open || i !== actual) verReel(i, true, false); }
   else if (cine.open) cine.close();
@@ -323,7 +323,7 @@ document.addEventListener("click", (e) => {
 const desdeEnlace = () => { const i = reelDelEnlace(); if (i < 0) return; if (!history.state?.reel) { ruta("#inicio"); verReel(i); } else verReel(i, true, false); };
 
 /* ---------- Videos de la página: uno a la vez ---------- */
-$$("[data-video]").forEach((b) => { const v = $("#" + b.dataset.video); b.addEventListener("click", () => (movil.matches ? agranda(v) : v.play().catch(() => {}))); v.addEventListener("play", () => { b.hidden = true; }); });
+$$("[data-video]").forEach((b) => { const v = $("#" + b.dataset.video); b.addEventListener("click", () => (movil.matches ? flotar(v) : v.play().catch(() => {}))); v.addEventListener("play", () => { b.hidden = true; }); });
 $$(".celular video").forEach((v) => v.addEventListener("play", () => $$(".celular video").forEach((o) => o !== v && o.pause())));
 
 /* ---------- Resultados ---------- */
@@ -355,10 +355,10 @@ const servicios = $$("[data-servicio]").map((caja) => {
     arco.style.strokeDashoffset = n - paso; $(".paso-c", anillo).textContent = p.nombre; det.setAttribute("aria-labelledby", `${id}-tab-${paso}`);
     det.innerHTML = `<h3>${p.titulo}</h3><p>${p.texto}</p><div class="lienzo"></div><div class="recibes"><p><small>Qué recibe tu empresa</small>${p.recibes}</p>${p.apps.length ? `<div class="apps">${p.apps.map(app).join("")}</div>` : ""}</div><button class="ver" type="button">${ICONO.play}Ver este paso en el reel</button>`;
     GRAFICAS[p.grafica]($(".lienzo", det));
-    $(".ver", det).addEventListener("click", () => { if (movil.matches) return agranda(v, p.seg); saltar(p.seg); v.scrollIntoView({ block: "center", behavior: quieto ? "auto" : "smooth" }); });
+    $(".ver", det).addEventListener("click", () => { if (movil.matches) return flotar(v, p.seg, false); saltar(p.seg); v.scrollIntoView({ block: "center", behavior: quieto ? "auto" : "smooth" }); });
   };
   const saltar = (s) => { const f = () => { v.currentTime = s + 0.05; v.play().catch(() => {}); }; if (v.readyState) f(); else { v.addEventListener("loadedmetadata", f, { once: true }); v.preload = "auto"; v.load(); } };
-  const ir = (i, tocado) => { paso = (i + n) % n; pintar(); if (tocado && !v.paused) saltar(pasos[paso].seg); };
+  const ir = (i, tocado) => { paso = (i + n) % n; pintar(); if (tocado && movil.matches) pasoVideo(v, pasos[paso].seg); else if (tocado && !v.paused) saltar(pasos[paso].seg); };
   nodos.forEach((b, i) => { b.addEventListener("click", () => ir(i, true)); b.addEventListener("keydown", (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); ir(i + d, true); nodos[paso].focus(); } }); });
   $$(".centro button", anillo).forEach((b, i) => b.addEventListener("click", () => ir(paso + (i ? 1 : -1), true)));
   v.addEventListener("timeupdate", () => { if (v.paused || v.seeking) return; let i = 0; pasos.forEach((p, j) => { if (v.currentTime >= p.seg) i = j; }); if (i !== paso) ir(i); });

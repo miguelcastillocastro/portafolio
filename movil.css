@@ -1,4 +1,4 @@
-/* Celular: lo que en computadora va lado a lado también se ve junto aquí, y los videos se abren en grande */
+/* Celular: lo que en computadora va lado a lado también se ve junto aquí, y los videos flotan sobre la página */
 .por-red,.centro .paso-c{display:none}
 .oficio h3 button{font:inherit;letter-spacing:inherit;color:inherit;text-align:left;cursor:default}
 @media(max-width:720px){
@@ -49,10 +49,20 @@
 
 @media(max-width:365px){.celular .tocar{gap:7px;padding:8px;font-size:13.5px}.celular .tocar svg{width:34px;height:34px;padding:9px}.centro .redondo{width:38px;height:38px}}
 
-/* El video en grande */
-#lupa{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:#FBF3F8;overflow:hidden}
-#lupa::backdrop{background:none}#lupa .fondo-l{position:absolute;inset:0;background:#2A1527}
-.barra-l{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;padding:0 14px 0 18px;font-weight:650}
-.sala{position:relative;display:grid;justify-items:center;padding-top:4px}.sala .repro{width:min(100vw - 28px,(100svh - 142px)*.5625);aspect-ratio:9/16;border-radius:20px;transform-origin:0 0;box-shadow:0 0 0 1.5px rgba(245,181,218,.3)}
-.sala.vuela .mandos{visibility:hidden}
-html:has(#lupa[open]),html:has(#lupa[open]) body{background:#2A1527}
+/* El video flotante: un poco menos de la mitad del alto de la pantalla */
+.regresa{display:none}
+.celular.fuera .regresa{display:grid;place-items:center;position:absolute;inset:0;padding:10px;border-radius:inherit;background:rgba(42,21,39,.88);color:#FBF3F8;font-size:14px;font-weight:600;line-height:1.3;text-align:center}
+#flota{position:fixed;z-index:28;left:0;top:0;width:min(58vw,48svh*.5625);aspect-ratio:9/16;border-radius:24px;transform-origin:0 0;touch-action:none;user-select:none;-webkit-user-select:none;color:#FBF3F8;background:#150912;box-shadow:0 0 0 5px #150912,0 0 0 6.5px rgba(245,181,218,.6),0 26px 50px -16px #000}
+#flota[hidden]{display:none}#flota.llevado{box-shadow:0 0 0 5px #150912,0 0 0 8px #F5B5DA,0 34px 60px -14px #000}
+#flota .equis{position:absolute;z-index:4;right:-12px;top:-16px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#F5B5DA;color:#3A1F36;box-shadow:0 0 0 4px #150912}#flota .equis svg{width:20px;height:20px}
+#flota .agarre{position:absolute;z-index:3;left:50%;top:8px;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:#fff;box-shadow:0 0 0 1px rgba(26,8,23,.35);opacity:.85;pointer-events:none}
+#flota::after{content:"Arrástralo para moverlo";position:absolute;z-index:3;left:50%;top:22px;translate:-50% 0;padding:7px 13px;border-radius:99px;background:rgba(26,8,23,.9);color:#fff;font-size:14px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .35s}#flota.ayuda::after{opacity:1}
+#flota .repro{width:100%;height:100%;border-radius:inherit}#flota .repro video{touch-action:none}#flota .gran{width:62px;height:62px}#flota .gran svg{width:30px;height:30px}
+@media(max-width:720px){
+  /* Los mandos van dentro del video. Mientras corre solo queda la línea de avance, para no tapar los subtítulos */
+  #flota .repro:not(.llena){overflow:hidden;overflow:clip}
+  #flota .repro:not(.llena) .mandos{inset:auto 0 0;translate:none;width:100%;padding:34px 4px 4px;background:linear-gradient(transparent,rgba(26,8,23,.88));gap:0;flex-wrap:nowrap}
+  #flota .repro:not(.llena) .mandos button{width:40px;height:44px}#flota .repro:not(.llena) .tiempo{display:none}#flota .repro:not(.llena) input.linea{margin:0 3px}
+  #flota .repro.oculta.anda:not(.llena) .mandos{padding:0;background:none}#flota .repro.oculta.anda:not(.llena) .mandos button{display:none}#flota .repro.oculta.anda:not(.llena) input.linea{height:16px;margin:0 16px 2px}#flota .repro.oculta.anda:not(.llena) .linea::-webkit-slider-thumb{opacity:0!important}#flota .repro.oculta.anda:not(.llena) .linea::-moz-range-thumb{opacity:0!important}
+  #flota .repro:not(.llena) .caja-vol{left:auto;right:42px;bottom:50px}
+}

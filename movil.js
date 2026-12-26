@@ -1,4 +1,4 @@
-/* Celular: medios y herramientas que se abren, y videos pequeños que crecen al tocarlos y vuelven a su lugar al cerrarlos */
+/* Celular: medios y herramientas que se abren, y videos que salen de su lugar, flotan sobre la página y se mueven con el dedo */
 {
 const movil = matchMedia("(max-width:720px)"), calmo = matchMedia("(prefers-reduced-motion: reduce)").matches, q = (s, r = document) => r.querySelector(s), qq = (s) => [...document.querySelectorAll(s)];
 
@@ -13,35 +13,52 @@ const movil = matchMedia("(max-width:720px)"), calmo = matchMedia("(prefers-redu
 const renglones = qq(".oficio h3").map((h, i) => { const b = document.createElement("button"); b.type = "button"; b.textContent = h.textContent; b.setAttribute("aria-expanded", !i); h.replaceChildren(b); b.addEventListener("click", () => b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") !== "true")); return b; });
 const segun = () => renglones.forEach((b) => (b.disabled = !movil.matches)); movil.addEventListener("change", segun); segun();
 
-/* ---------- Video en grande ---------- */
-const lupa = document.createElement("dialog"); lupa.id = "lupa"; lupa.className = "oscuro"; lupa.tabIndex = -1;
-lupa.innerHTML = `<i class="fondo-l"></i><div class="barra-l"><span></span><button class="redondo" type="button" aria-label="Cerrar el video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sala"></div>`;
-document.body.append(lupa);
-const sala = q(".sala", lupa), fondo = q(".fondo-l", lupa); let w = null, casa = null, video = null, alto = 0, cerrando = false, turno = 0;
-qq(".celular").forEach((c) => (c.style.backgroundImage = `url("${q("video", c).poster}")`));
-const desdeCasa = () => { const a = casa.getBoundingClientRect(), b = w.getBoundingClientRect(); return `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width})`; };
-window.agranda = (v, seg) => {
-  if (lupa.open) return; video = v; w = v.closest(".repro"); casa = w.parentElement; alto = scrollY; const mio = ++turno, t = q(".tocar", casa).getAttribute("aria-label");
-  qq("video").forEach((o) => o !== v && o.pause()); lupa.setAttribute("aria-label", t); q(".barra-l span", lupa).textContent = t;
-  sala.append(w); lupa.showModal(); lupa.focus(); document.body.style.overflow = "hidden"; casa.style.visibility = "hidden";
-  v.play().catch(() => {});
-  if (seg != null) { const f = () => (v.currentTime = seg + 0.05); v.readyState ? f() : v.addEventListener("loadedmetadata", f, { once: true }); }
-  try { history.pushState({ video: 1 }, "", location.href); } catch {}
-  if (calmo) return;
-  sala.classList.add("vuela"); fondo.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, easing: "ease-out" });
-  w.animate([{ transform: desdeCasa() }, { transform: "none" }], { duration: 440, easing: "cubic-bezier(.3,.75,.2,1)" }).finished.catch(() => {}).then(() => { if (mio === turno && !cerrando) sala.classList.remove("vuela"); });
+/* ---------- Video flotante: la página se sigue usando mientras se reproduce ---------- */
+const caja = document.createElement("div"); caja.id = "flota"; caja.hidden = true; caja.setAttribute("role", "region");
+caja.innerHTML = `<i class="agarre" aria-hidden="true"></i><button class="equis" type="button" aria-label="Cerrar el video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+document.body.append(caja);
+let w = null, casa = null, video = null, x = 0, y = 0, puesto = false, turno = 0, avisado = false; const descartados = new Set(), TECHO = 94, BORDE = 14;
+qq(".celular").forEach((c) => { c.style.backgroundImage = `url("${q("video", c).poster}")`; const b = document.createElement("button"); b.type = "button"; b.className = "regresa"; b.textContent = "Toca para traerlo de vuelta"; b.addEventListener("click", () => cierraVideo()); c.append(b); });
+/* Nunca queda fuera de la pantalla ni debajo del menú */
+const ubica = (a, b) => { x = Math.max(BORDE, Math.min(innerWidth - caja.offsetWidth - BORDE, a)); y = Math.max(TECHO, Math.min(innerHeight - caja.offsetHeight - BORDE, b)); caja.style.transform = `translate(${x}px,${y}px)`; };
+const enCasa = () => { const a = casa.getBoundingClientRect(); return `translate(${a.left}px,${a.top}px) scale(${a.width / caja.offsetWidth})`; };
+const devuelve = () => { turno++; video.pause(); casa.prepend(w); w.classList.remove("usada", "volumen", "oculta"); q(".tocar", casa).hidden = false; casa.classList.remove("fuera"); caja.hidden = true; caja.getAnimations().forEach((a) => a.cancel()); w = video = casa = null; };
+const salta = (v, seg) => { const f = () => (v.currentTime = seg + 0.05); v.readyState ? f() : v.addEventListener("loadedmetadata", f, { once: true }); };
+window.flotar = (v, seg, acomoda = true) => {
+  descartados.delete(v);
+  if (video === v) { if (seg != null) salta(v, seg); v.play().catch(() => {}); return; }
+  if (w) devuelve();
+  video = v; w = v.closest(".repro"); casa = w.parentElement; const mio = ++turno; qq("video").forEach((o) => o !== v && o.pause());
+  caja.hidden = false; caja.setAttribute("aria-label", q(".tocar", casa).getAttribute("aria-label")); caja.prepend(w); casa.classList.add("fuera"); v.play().catch(() => {}); if (seg != null) salta(v, seg);
+  puesto ? ubica(x, y) : ubica(innerWidth, innerHeight);
+  /* Si taparía lo que se está usando, la página sube hasta dejarlo libre arriba */
+  const de = enCasa(), fila = q(".anillo", casa.parentElement) || casa, r = fila.getBoundingClientRect(), c = casa.getBoundingClientRect(), arriba = Math.min(r.top, c.top);
+  if (acomoda && !puesto && (Math.max(r.bottom, c.bottom) > y - 14 || arriba < TECHO - 6)) scrollBy({ top: arriba - TECHO, behavior: calmo ? "auto" : "smooth" });
+  if (!calmo) caja.animate([{ transform: de }, { transform: `translate(${x}px,${y}px)` }], { duration: 460, easing: "cubic-bezier(.3,.75,.2,1)" });
+  if (!avisado) { avisado = true; caja.classList.add("ayuda"); setTimeout(() => caja.classList.remove("ayuda"), 4200); }
 };
-const termina = () => {
-  casa.prepend(w); w.classList.remove("usada", "volumen", "oculta"); q(".tocar", casa).hidden = false; casa.style.visibility = ""; sala.classList.remove("vuela"); lupa.close(); document.body.style.overflow = ""; scrollTo({ top: alto, behavior: "instant" }); cerrando = false; w = null;
-  if (history.state?.video) history.back();
-};
-/* Devuelve si había un video abierto: así «Atrás» primero cierra el video */
+/* La ruedita: tocar un paso lleva el video a ese momento. Si la persona ya lo cerró, solo cambia la explicación */
+window.pasoVideo = (v, seg) => { if (!descartados.has(v)) flotar(v, seg); };
+/* Devuelve si había un video abierto: así «Atrás» primero lo cierra */
 window.cierraVideo = () => {
-  if (!lupa.open) return false; if (cerrando) return true; cerrando = true; turno++; video.pause(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  if (calmo) { termina(); return true; }
-  sala.classList.add("vuela"); const a = { duration: 340, easing: "cubic-bezier(.35,.1,.2,1)", fill: "forwards" }, va = w.animate([{ transform: "none" }, { transform: desdeCasa() }], a), f = fondo.animate([{ opacity: 1 }, { opacity: 0 }], a);
-  va.finished.catch(() => {}).then(() => { termina(); va.cancel(); f.cancel(); }); return true;
+  if (!w) return false; descartados.add(video); if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  const c = casa.getBoundingClientRect(), mio = ++turno; video.pause(); if (calmo) { devuelve(); return true; }
+  const cerca = c.bottom > 0 && c.top < innerHeight, aqui = `translate(${x}px,${y}px)`;
+  caja.animate(cerca ? [{ transform: aqui }, { transform: enCasa() }] : [{ transform: aqui, opacity: 1 }, { transform: `translate(${x}px,${y + 40}px)`, opacity: 0 }], { duration: cerca ? 340 : 220, easing: "cubic-bezier(.35,.1,.2,1)", fill: "forwards" }).finished.then(() => { if (mio === turno && w) devuelve(); }, () => {});
+  return true;
 };
-q("button", lupa).addEventListener("click", cierraVideo);
-lupa.addEventListener("cancel", (e) => { e.preventDefault(); cierraVideo(); });
+q(".equis", caja).addEventListener("click", () => cierraVideo());
+
+/* Se agarra de cualquier parte del video; los botones y las barras siguen funcionando. Un toque corto lo pausa, como siempre */
+let jala = null, movio = false;
+caja.addEventListener("pointerdown", (e) => { if (e.button || !e.isPrimary || e.target.closest(".mandos,.caja-vol,.equis")) return; movio = false; jala = { x: e.clientX, y: e.clientY, ox: x, oy: y }; });
+caja.addEventListener("pointermove", (e) => {
+  if (!jala || !e.isPrimary) return; const dx = e.clientX - jala.x, dy = e.clientY - jala.y;
+  if (!movio) { if (Math.hypot(dx, dy) < 8) return; movio = puesto = true; caja.classList.add("llevado"); caja.classList.remove("ayuda"); try { caja.setPointerCapture(e.pointerId); } catch {} }
+  ubica(jala.ox + dx, jala.oy + dy);
+});
+["pointerup", "pointercancel"].forEach((t) => caja.addEventListener(t, () => { jala = null; caja.classList.remove("llevado"); if (movio) setTimeout(() => (movio = false), 90); }));
+caja.addEventListener("click", (e) => { if (movio) { movio = false; e.stopPropagation(); e.preventDefault(); } }, true);
+addEventListener("resize", () => { if (w && !document.fullscreenElement) puesto ? ubica(x, y) : ubica(innerWidth, innerHeight); });
+movil.addEventListener("change", () => { if (!movil.matches && w && !document.fullscreenElement) devuelve(); });
 }
