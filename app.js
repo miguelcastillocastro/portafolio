@@ -231,6 +231,7 @@ function verReel(i, sonar = true, historial = true) {
   cine.scrollTop = 0; if (historial) ruta("#" + r.id, nuevo);
   if (sonar) video.play().catch(() => {});
 }
+window.abrirReel = (id) => verReel(REELS.findIndex((r) => r.id === id));
 /* Anterior y siguiente respetan la categoría elegida */
 const vecino = (d) => { let j = actual; do j = (j + d + N) % N; while (filtro !== "todos" && REELS[j].cat !== filtro); verReel(j); };
 $("#previo").addEventListener("click", () => vecino(-1)); $("#siguiente").addEventListener("click", () => vecino(1));

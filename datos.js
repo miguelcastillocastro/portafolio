@@ -146,33 +146,16 @@ const SERVICIOS = {
         apps: ["capcut", "davinci", "ae", "remotion"], recibes: "Videos con una razón detrás de cada decisión." },
     ],
   },
-  opinion: {
-    centro: "De los comentarios a las decisiones",
-    pasos: [
-      { nombre: "Escuchar", seg: 17.3, grafica: "escuchar",
-        titulo: "Leo lo que dicen de tu marca",
-        texto: "Uso Grok Bot para revisar en X Pro lo que se habla de tu empresa, y reúno también los comentarios de tus redes y las reseñas de Google. Cada uno se clasifica como elogio, queja o duda.",
-        apps: ["grokbot", "claude"], recibes: "Todos los comentarios leídos y clasificados." },
-      { nombre: "Entender", seg: 30.2, grafica: "grupos",
-        titulo: "Agrupo lo que se repite",
-        texto: "Cuando los comentarios se ordenan aparecen los patrones: qué le gusta a tu público, de qué se queja, qué duda tiene antes de comprar y qué busca sin encontrarlo.",
-        apps: ["claude"], recibes: "Las cuatro respuestas que más pesan en una compra." },
-      { nombre: "Observar", seg: 41.0, grafica: "embudo",
-        titulo: "Miro qué hacen en tu página",
-        texto: "Con Google Analytics reviso qué productos miran, cuánto tiempo se quedan y en qué paso deciden irse. Toca cada barra para ver cuánta gente se pierde.",
-        apps: ["analytics"], recibes: "El lugar exacto donde se cae la venta." },
-      { nombre: "Contrastar", seg: 49.6, grafica: "contraste",
-        titulo: "Comparo lo que dicen con lo que hacen",
-        texto: "Lo que la gente dice no siempre coincide con lo que termina haciendo. En esa diferencia suele estar el problema que nadie había visto.",
-        apps: ["analytics", "claude"], recibes: "La causa, y no solo el síntoma." },
-      { nombre: "Informar", seg: 54.7, grafica: "informe",
-        titulo: "Te entrego un informe claro",
-        texto: "Explica qué está funcionando, qué aleja a tus clientes y qué conviene mejorar primero. Las prioridades salen de cuántas personas mencionan cada cosa.",
-        apps: ["claude", "sheets"], recibes: "Una lista de mejoras ordenada por urgencia." },
-      { nombre: "Mejorar", seg: 63.3, grafica: "mejorar",
-        titulo: "Lo convertimos en cambios",
-        texto: "Cada hallazgo termina en una acción concreta, ya sea en el producto, en la atención o en la forma en que te comunicas. Después volvemos a escuchar para saber si funcionó.",
-        apps: [], recibes: "Decisiones tomadas con lo que piensan tus clientes." },
-    ],
-  },
+};
+
+/* Comentarios de ejemplo del servicio de opinión: persona, red, comentario y grupo */
+const OPINION = {
+  comentarios: [
+    ["Laura", "X", "Me encanta el diseño", "elogio"], ["Sofía", "Instagram", "¿Cuánto sale el envío?", "duda"], ["Martín", "YouTube", "No encuentro el precio", "queja"],
+    ["Eva", "TikTok", "Muy buena calidad", "elogio"], ["Jorge", "Facebook", "¿Tienen garantía?", "duda"], ["Paula", "Google", "Buen reloj, lenta la atención", "queja"],
+    ["Camila", "Instagram", "Lo quiero", "elogio"], ["Raúl", "X", "¿Hay más colores?", "duda"], ["Andrés", "X", "Tardan mucho en responder", "queja"],
+    ["Rita", "Facebook", "¿Hacen envíos a Córdoba?", "duda"], ["Tomás", "TikTok", "Qué lindo", "elogio"], ["Nadia", "Instagram", "¿El envío es gratis?", "duda"],
+  ],
+  hallazgo: ["A la gente le gusta, pero nadie le dice cuánto sale el envío", "Lo comparo con Google Analytics: muchos se van justo cuando aparece ese precio."],
+  mejoras: [["Mostrar el precio del envío", "Es la duda que más se repite"], ["Responder antes", "La queja más frecuente es la demora"], ["Sumar colores", "Hay quien los busca y no los encuentra"]],
 };

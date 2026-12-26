@@ -1,4 +1,4 @@
-/* Gráficas de los dos servicios. Todas usan datos de ejemplo: los mismos que aparecen en los reels. */
+/* Gráficas del análisis de redes. Todas usan datos de ejemplo: los mismos que aparecen en el reel. */
 const mover = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const activar = (nodos, fn) => nodos.forEach((n, i) => {
   n.addEventListener("click", () => fn(i));
@@ -70,48 +70,5 @@ const GRAFICAS = {
       <circle cx="${px(3)}" cy="${py(46)}" r="5.500" fill="var(--gris)" stroke="var(--panel)" stroke-width="2"/><circle cx="${px(3)}" cy="${py(73)}" r="6.500" fill="var(--rosa)" stroke="var(--panel)" stroke-width="2"/>
       <text x="356" y="${py(56)}" text-anchor="end">Video nuevo</text><text class="s" x="356" y="${py(29)}" text-anchor="end">Video anterior</text></svg>`;
     if (mover) el.querySelector(".nueva").animate([{ strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDasharray: "1 1", strokeDashoffset: 0 }], { duration: 1100, easing: "ease-out" });
-  },
-
-  escuchar(el) {
-    const g = { Todos: [["Laura", "X", "Me encanta el diseño", "Elogio"], ["Sofía", "Instagram", "¿Hacen envíos?", "Duda"], ["Paula", "Google", "Buen reloj, lenta la atención", "Queja"]],
-      Elogios: [["Laura", "X", "Me encanta el diseño", "Elogio"], ["Camila", "Instagram", "Lo quiero", "Elogio"], ["Eva", "TikTok", "Muy buena calidad", "Elogio"]],
-      Quejas: [["Paula", "Google", "Buen reloj, lenta la atención", "Queja"], ["Martín", "YouTube", "No encuentro el precio", "Queja"], ["Andrés", "X", "Tardan mucho en responder", "Queja"]],
-      Dudas: [["Sofía", "Instagram", "¿Hacen envíos?", "Duda"], ["Jorge", "Facebook", "¿Tienen garantía?", "Duda"], ["Raúl", "X", "¿Hay más colores?", "Duda"]] };
-    el.innerHTML = `<p class="leer">1.284 comentarios <span>que nadie había leído</span></p><div class="chips">${Object.keys(g).map((k) => `<button type="button">${k}</button>`).join("")}</div><div class="lista" aria-live="polite"></div>`;
-    const b = [...el.querySelectorAll("button")], f = (i) => { b.forEach((x, j) => x.setAttribute("aria-pressed", i === j));
-      el.querySelector(".lista").innerHTML = g[b[i].textContent].map(([n, r, t, c]) => `<div class="comentario"><div><small>${n}, en ${r}</small>${t}</div><i class="${c[0].toLowerCase()}">${c}</i></div>`).join(""); };
-    b.forEach((x, i) => x.addEventListener("click", () => f(i))); f(0);
-  },
-
-  grupos(el) {
-    const d = [["Lo que le gusta", 512, "El diseño"], ["Lo que duda", 318, "¿Cuánto sale el envío?"], ["De lo que se queja", 296, "La demora en responder"], ["Lo que busca", 158, "Más colores"]];
-    el.innerHTML = `<p class="leer" aria-live="polite"></p>${d.map(([n, v]) => `<button class="h" type="button"><span>${n}<b>${v}</b></span><div><i style="width:${v / 5.12}%"></i></div></button>`).join("")}`;
-    const b = [...el.querySelectorAll(".h")], f = (i) => { b.forEach((x, j) => x.setAttribute("aria-pressed", i === j)); el.querySelector(".leer").innerHTML = `${d[i][2]} <span>aparece en ${d[i][1]} comentarios</span>`; };
-    activar(b, f); f(1);
-  },
-
-  embudo(el) {
-    const d = [["Entraron a la página", 1000], ["Vieron el producto", 420], ["Vieron el envío", 160], ["Compraron", 38]];
-    const t = ["Mil personas entraron <span>desde tus redes</span>", "580 no llegaron al producto <span>de las 1.000 que entraron</span>", "260 se fueron antes del envío <span>de las 420 que vieron el producto</span>", "122 se fueron al ver el envío <span>de las 160 que llegaron hasta ahí</span>"];
-    el.innerHTML = `<p class="leer" aria-live="polite"></p>${d.map(([n, v]) => `<button class="h" type="button"><span>${n}<b>${v.toLocaleString("es-AR")}</b></span><div><i style="width:${v / 10}%"></i></div></button>`).join("")}`;
-    const b = [...el.querySelectorAll(".h")], f = (i) => { b.forEach((x, j) => x.setAttribute("aria-pressed", i === j)); el.querySelector(".leer").innerHTML = t[i]; };
-    activar(b, f); f(3);
-  },
-
-  contraste(el) {
-    el.innerHTML = `<div class="cara"><small>Lo que Camila dice en Instagram</small><b>«Lo quiero»</b></div><div class="cara no"><small>Lo que hace en tu página</small><b>Sale sin comprar cuando ve el precio del envío</b></div><p class="leer" style="margin:18px 0 0">El problema no estaba en el reloj <span>Nadie le había dicho cuánto costaba recibirlo.</span></p>`;
-  },
-
-  informe(el) {
-    const g = { "Qué funciona": [["El diseño", "512 comentarios a favor"], ["La calidad", "Aparece en las reseñas"]], "Qué aleja": [["No saben cuánto sale el envío", "318 dudas"], ["Tardan en responderles", "296 quejas"]], "Qué mejorar primero": [["Mostrar el envío", "318 dudas"], ["Responder antes", "296 quejas"], ["Sumar colores", "158 personas los buscan"]] };
-    el.innerHTML = `<div class="chips">${Object.keys(g).map((k) => `<button type="button">${k}</button>`).join("")}</div><div class="lista" aria-live="polite" style="min-height:236px"></div>`;
-    const b = [...el.querySelectorAll("button")], f = (i) => { b.forEach((x, j) => x.setAttribute("aria-pressed", i === j));
-      el.querySelector(".lista").innerHTML = g[b[i].textContent].map(([t, s], n) => `<div class="puesto${n ? "" : " uno"}"><b>${n + 1}</b><span>${t}<small>${s}</small></span></div>`).join(""); };
-    b.forEach((x, i) => x.addEventListener("click", () => f(i))); f(2);
-  },
-
-  mejorar(el) {
-    el.innerHTML = [["Comunicación", "El envío aparecía al final", "El precio del envío se ve desde el inicio"], ["Atención", "Los mensajes quedaban sin respuesta", "Las dudas se responden en minutos"], ["Producto", "Un solo color disponible", "Los colores que la gente pedía"]]
-      .map(([a, b, c]) => `<div class="cambio"><b>${a}</b><span>${b}</span><em>${c}</em></div>`).join("");
   },
 };
