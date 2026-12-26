@@ -1,0 +1,58 @@
+/* Celular: lo que en computadora va lado a lado también se ve junto aquí, y los videos se abren en grande */
+.por-red,.centro .paso-c{display:none}
+.oficio h3 button{font:inherit;letter-spacing:inherit;color:inherit;text-align:left;cursor:default}
+@media(max-width:720px){
+  .sobre,.resultados,.servicio{padding:54px 0 48px}
+
+  /* La foto y el video de presentación, uno al lado del otro */
+  .sobre-rejilla{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:22px 14px;align-items:stretch}
+  .retrato{width:auto;margin:0;padding:0;align-self:stretch;border-radius:0 0 24px 24px}.retrato i{inset:15% 0 0;border-radius:24px}
+  .retrato img{position:absolute;left:50%;bottom:0;width:auto;height:100%;margin:0;translate:-50% 0}
+  .retrato .cambia{border-radius:0 0 24px 24px;padding-bottom:14px}.cambia span{font-size:14px;padding:7px 13px}.caso{bottom:10px;padding:0 15px;font-size:14px}
+  .presenta{grid-column:2;grid-row:1;width:auto;margin:6px 6px 6px 0}.bio{grid-column:1/-1;grid-row:2}
+  .bio h2{font-size:27px}.bio p{margin-top:12px;line-height:1.52}.datos{gap:7px;margin-top:16px}.datos li{padding:5px 12px;font-size:14.5px}
+
+  /* Los dos medios juntos: el total a la vista y las barras al tocar */
+  .logros{margin-top:36px;gap:14px;grid-template-columns:1fr}.logros .nota{grid-column:1}
+  .cifra{display:flex;align-items:center;gap:14px}.cifra b{flex:none;font-size:clamp(36px,10.800vw,46px);font-variant-numeric:tabular-nums}.cifra span{margin:0;font-size:15px}
+  .medios{grid-template-columns:1fr 1fr;gap:10px}.medio{display:flex;flex-direction:column;padding:14px;border-radius:20px}
+  .medio header{display:block;min-height:0;margin:0}.medio header img{width:38px;height:38px;border-radius:11px;margin-bottom:9px}.medio header a{display:block;font-size:15.5px;line-height:1.25;text-decoration:none}.medio header span{margin-top:3px;min-height:2.600em}
+  .medio footer{order:1;display:block;margin:auto 0 0;padding:10px 0 0;border:0;font-size:14px;color:var(--suave)}.medio footer span{display:block}.medio footer b{display:block;margin-top:4px;font-size:clamp(23px,7vw,28px);color:var(--tinta)}
+  .fila{order:2;display:none;font-size:14px;margin-top:10px}.fila em{display:none}.por-red-abierto .fila{display:grid}.por-red-abierto footer{margin-bottom:6px}
+  .por-red{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;border-radius:99px;font-weight:650;font-size:15px;color:var(--rosa-texto);box-shadow:inset 0 0 0 1px var(--linea)}
+
+  /* Las herramientas, en renglones que se abren */
+  .oficio{margin-top:28px;padding-top:0;gap:0}.oficio>div{border-bottom:1px solid var(--linea)}
+  .oficio h3 button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;font-size:17px;cursor:pointer}
+  .oficio h3 button::after,.por-red::after{content:"";width:12px;height:12px;flex:none;background:linear-gradient(var(--lila),var(--lila)) 50%/12px 2px no-repeat,linear-gradient(var(--lila),var(--lila)) 50%/2px 12px no-repeat}
+  .oficio h3 button[aria-expanded=true]::after,.por-red[aria-expanded=true]::after{background:linear-gradient(var(--lila),var(--lila)) 50%/12px 2px no-repeat}
+  .oficio p{display:none;margin:0;padding-bottom:15px}.oficio h3:has([aria-expanded=true])+p{display:block}
+
+  /* Los reels de los servicios, en pequeño */
+  .servicio .titular{gap:14px}.servicio{--mini:clamp(104px,30vw,170px)}
+  .taller>.celular{width:auto;margin:5px;border-radius:19px;box-shadow:0 0 0 4px #150912,0 0 0 5.5px rgba(245,181,218,.45)}
+  .presenta .celular{border-radius:22px;box-shadow:0 0 0 5px #150912,0 0 0 6.5px rgba(245,181,218,.45),0 26px 44px -26px rgba(20,4,18,.8)}
+  .celular .tocar{gap:9px;padding:10px;font-size:15px}.celular .tocar svg{width:38px;height:38px;padding:10px}.celular .tocar span{padding-bottom:9px}.tocar em{display:none}.taller .tocar span{display:none}
+  .celular:has(.usada){margin-bottom:5px}.presenta .celular:has(.usada){margin-bottom:0}
+  #v-presentacion,.celular{background-size:cover;background-position:center}
+
+  /* El reel junto al círculo: en los redondeles va el número y en el centro, el nombre del paso */
+  #analisis .taller{grid-template-columns:var(--mini) minmax(0,1fr);gap:22px 16px;margin-top:24px}
+  #analisis .anillo{width:100%;max-width:330px}#analisis .nodo{width:21.5%;font-size:0}#analisis .nodo b{margin:0;font-size:18px}
+  .centro{inset:20%;gap:9px}.centro .ciclo-c{display:none}.centro .paso-c{display:block;font-size:clamp(14px,4.200vw,17px)}.centro div{gap:6px}
+  #analisis .detalle{grid-column:1/-1;min-height:0;padding:20px 18px}
+
+  /* El reel junto al texto y los comentarios enseguida */
+  #opinion .ancho{display:grid;grid-template-columns:var(--mini) minmax(0,1fr);gap:0 16px;align-items:center}#opinion .titular,#opinion .taller{display:contents}
+  #opinion h2,#opinion .tablero,#opinion .ejemplo{grid-column:1/-1}#opinion h2{grid-row:1;margin-bottom:16px}#opinion .taller>.celular{grid-column:1;grid-row:2}#opinion .titular>div{grid-column:2;grid-row:2}#opinion .titular p{font-size:15.5px;line-height:1.46}#opinion .tablero{grid-row:3;margin-top:24px}#opinion .ejemplo{grid-row:4}
+}
+
+@media(max-width:365px){.celular .tocar{gap:7px;padding:8px;font-size:13.5px}.celular .tocar svg{width:34px;height:34px;padding:9px}.centro .redondo{width:38px;height:38px}}
+
+/* El video en grande */
+#lupa{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:#FBF3F8;overflow:hidden}
+#lupa::backdrop{background:none}#lupa .fondo-l{position:absolute;inset:0;background:#2A1527}
+.barra-l{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;height:60px;padding:0 14px 0 18px;font-weight:650}
+.sala{position:relative;display:grid;justify-items:center;padding-top:4px}.sala .repro{width:min(100vw - 28px,(100svh - 142px)*.5625);aspect-ratio:9/16;border-radius:20px;transform-origin:0 0;box-shadow:0 0 0 1.5px rgba(245,181,218,.3)}
+.sala.vuela .mandos{visibility:hidden}
+html:has(#lupa[open]),html:has(#lupa[open]) body{background:#2A1527}

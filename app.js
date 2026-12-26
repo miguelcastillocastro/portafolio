@@ -304,6 +304,7 @@ const guardar = () => { const u = navigator.userActivation; if (history.state ||
 ["pointerup", "touchend", "click", "keydown"].forEach((t) => addEventListener(t, guardar, { capture: true, passive: true }));
 addEventListener("scroll", () => { if (scrollY > innerHeight * 0.4) guardar(); }, { passive: true });
 const alNavegar = (e) => {
+  if (window.cierraVideo?.()) return;
   const i = reelDelEnlace();
   if (i >= 0) { if (!cine.open || i !== actual) verReel(i, true, false); }
   else if (cine.open) cine.close();
@@ -322,7 +323,7 @@ document.addEventListener("click", (e) => {
 const desdeEnlace = () => { const i = reelDelEnlace(); if (i < 0) return; if (!history.state?.reel) { ruta("#inicio"); verReel(i); } else verReel(i, true, false); };
 
 /* ---------- Videos de la página: uno a la vez ---------- */
-$$("[data-video]").forEach((b) => { const v = $("#" + b.dataset.video); b.addEventListener("click", () => v.play().catch(() => {})); v.addEventListener("play", () => { b.hidden = true; }); });
+$$("[data-video]").forEach((b) => { const v = $("#" + b.dataset.video); b.addEventListener("click", () => (movil.matches ? agranda(v) : v.play().catch(() => {}))); v.addEventListener("play", () => { b.hidden = true; }); });
 $$(".celular video").forEach((v) => v.addEventListener("play", () => $$(".celular video").forEach((o) => o !== v && o.pause())));
 
 /* ---------- Resultados ---------- */
@@ -343,7 +344,7 @@ const servicios = $$("[data-servicio]").map((caja) => {
   const anillo = document.createElement("div"); anillo.className = "anillo";
   anillo.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}"/><circle class="avance" cx="50" cy="50" r="${r}" pathLength="${n}" stroke-dasharray="${n}" stroke-dashoffset="${n}"/></svg>
     <div role="tablist" aria-label="Pasos">${pasos.map((p, i) => { const a = (-90 + (i * 360) / n) * rad; return `<button class="nodo" type="button" role="tab" id="${id}-tab-${i}" aria-controls="${id}-detalle" style="left:${50 + r * Math.cos(a)}%;top:${50 + r * Math.sin(a)}%"><b>${i + 1}</b>${p.nombre}</button>`; }).join("")}</div>
-    <div class="centro"><p>${centro}</p><div><button class="redondo" type="button" aria-label="Paso anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="redondo" type="button" aria-label="Paso siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>`;
+    <div class="centro"><p><span class="ciclo-c">${centro}</span><span class="paso-c"></span></p><div><button class="redondo" type="button" aria-label="Paso anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="redondo" type="button" aria-label="Paso siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>`;
   const det = document.createElement("div"); det.className = "detalle"; det.id = `${id}-detalle`; det.setAttribute("role", "tabpanel");
   caja.append(anillo, det);
   const nota = document.createElement("p"); nota.className = "ejemplo"; nota.textContent = "Ejemplo ilustrativo con una marca ficticia. Si reproduces el reel, el círculo avanza con él."; caja.after(nota);
@@ -351,10 +352,10 @@ const servicios = $$("[data-servicio]").map((caja) => {
   const pintar = () => {
     const p = pasos[paso];
     nodos.forEach((b, i) => { b.setAttribute("aria-selected", i === paso); b.tabIndex = i === paso ? 0 : -1; b.classList.toggle("hecho", i < paso); });
-    arco.style.strokeDashoffset = n - paso; det.setAttribute("aria-labelledby", `${id}-tab-${paso}`);
+    arco.style.strokeDashoffset = n - paso; $(".paso-c", anillo).textContent = p.nombre; det.setAttribute("aria-labelledby", `${id}-tab-${paso}`);
     det.innerHTML = `<h3>${p.titulo}</h3><p>${p.texto}</p><div class="lienzo"></div><div class="recibes"><p><small>Qué recibe tu empresa</small>${p.recibes}</p>${p.apps.length ? `<div class="apps">${p.apps.map(app).join("")}</div>` : ""}</div><button class="ver" type="button">${ICONO.play}Ver este paso en el reel</button>`;
     GRAFICAS[p.grafica]($(".lienzo", det));
-    $(".ver", det).addEventListener("click", () => { saltar(p.seg); v.scrollIntoView({ block: "center", behavior: quieto ? "auto" : "smooth" }); });
+    $(".ver", det).addEventListener("click", () => { if (movil.matches) return agranda(v, p.seg); saltar(p.seg); v.scrollIntoView({ block: "center", behavior: quieto ? "auto" : "smooth" }); });
   };
   const saltar = (s) => { const f = () => { v.currentTime = s + 0.05; v.play().catch(() => {}); }; if (v.readyState) f(); else { v.addEventListener("loadedmetadata", f, { once: true }); v.preload = "auto"; v.load(); } };
   const ir = (i, tocado) => { paso = (i + n) % n; pintar(); if (tocado && !v.paused) saltar(pasos[paso].seg); };
