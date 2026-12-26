@@ -19,8 +19,11 @@ caja.innerHTML = `<i class="agarre" aria-hidden="true"></i><button class="equis"
 document.body.append(caja);
 let w = null, casa = null, video = null, x = 0, y = 0, puesto = false, turno = 0, avisado = false; const descartados = new Set(), TECHO = 94, BORDE = 14;
 qq(".celular").forEach((c) => { c.style.backgroundImage = `url("${q("video", c).poster}")`; const b = document.createElement("button"); b.type = "button"; b.className = "regresa"; b.textContent = "Toca para traerlo de vuelta"; b.addEventListener("click", () => cierraVideo()); c.append(b); });
+/* El alto que se usa es el que queda con las barras del navegador a la vista (100svh). Así, cuando reaparecen al subir rápido, no tapan el video aunque el navegador avise tarde */
+const sonda = document.createElement("i"); sonda.id = "sonda"; sonda.setAttribute("aria-hidden", "true"); document.body.append(sonda);
+const altoSeguro = () => Math.min(innerHeight, sonda.offsetHeight || innerHeight);
 /* Nunca queda fuera de la pantalla ni debajo del menú */
-const ubica = (a, b) => { x = Math.max(BORDE, Math.min(innerWidth - caja.offsetWidth - BORDE, a)); y = Math.max(TECHO, Math.min(innerHeight - caja.offsetHeight - BORDE, b)); caja.style.transform = `translate(${x}px,${y}px)`; };
+const ubica = (a, b) => { x = Math.max(BORDE, Math.min(innerWidth - caja.offsetWidth - BORDE, a)); y = Math.max(TECHO, Math.min(altoSeguro() - caja.offsetHeight - BORDE, b)); caja.style.transform = `translate(${x}px,${y}px)`; };
 const enCasa = () => { const a = casa.getBoundingClientRect(); return `translate(${a.left}px,${a.top}px) scale(${a.width / caja.offsetWidth})`; };
 const devuelve = () => { turno++; video.pause(); casa.prepend(w); w.classList.remove("usada", "volumen", "oculta"); q(".tocar", casa).hidden = false; casa.classList.remove("fuera"); caja.hidden = true; caja.getAnimations().forEach((a) => a.cancel()); w = video = casa = null; };
 const salta = (v, seg) => { const f = () => (v.currentTime = seg + 0.05); v.readyState ? f() : v.addEventListener("loadedmetadata", f, { once: true }); };
@@ -59,6 +62,7 @@ caja.addEventListener("pointermove", (e) => {
 });
 ["pointerup", "pointercancel"].forEach((t) => caja.addEventListener(t, () => { jala = null; caja.classList.remove("llevado"); if (movio) setTimeout(() => (movio = false), 90); }));
 caja.addEventListener("click", (e) => { if (movio) { movio = false; e.stopPropagation(); e.preventDefault(); } }, true);
-addEventListener("resize", () => { if (w && !document.fullscreenElement) puesto ? ubica(x, y) : ubica(innerWidth, innerHeight); });
+const reubica = () => { if (w && !jala && !document.fullscreenElement) puesto ? ubica(x, y) : ubica(innerWidth, innerHeight); };
+addEventListener("resize", reubica); window.visualViewport?.addEventListener("resize", reubica);
 movil.addEventListener("change", () => { if (!movil.matches && w && !document.fullscreenElement) devuelve(); });
 }
