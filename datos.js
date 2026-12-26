@@ -111,7 +111,7 @@ const MEDIOS = [
     redes: [["TikTok", 99900], ["Instagram", 65000], ["YouTube", 8130], ["Facebook", 5000]] },
 ];
 
-/* Reels publicados en los medios. Cifras públicas leídas en cada red el 26 de diciembre de 2026. Instagram no muestra las reproducciones sin iniciar sesión: ese va con sus me gusta.
+/* Reels publicados en los medios. Cifras públicas leídas en cada red el 26 de diciembre de 2026. Las de Instagram salen en la página del audio original del reel.
    figura = silueta de 24 × 24 que forma el público */
 const SOLO = "Investigué el caso, escribí el texto y edité el video desde cero en CapCut.", EQUIPO = "Apoyé la redacción y la edición del producto final, junto al equipo.";
 const RESULTADOS = [
@@ -123,10 +123,10 @@ const RESULTADOS = [
     figura: "M12 22C5 16.500 1 12.500 1 8a6 6 0 0 1 11-3.300A6 6 0 0 1 23 8c0 4.500-4 8.500-11 14Z" },
   { red: "facebook", medio: "Tendencia Política", tema: "Protestas en Colombia", titulo: "Iván Cepeda advierte al Gobierno con un paro general", vistas: 1500000, gusta: 70707, comentan: 10584, comparten: 9900, hice: SOLO, url: "https://www.facebook.com/reel/1651419923150067",
     figura: "M1 8.500H8L21 2V20L8 14.500H1ZM3.500 14.500H8.500L10.500 22H5.500Z" },
+  { red: "instagram", medio: "Tendencia Política", tema: "Elecciones en Brasil", titulo: "Lula habla de Bolsonaro en plena campaña electoral", vistas: 1300000, gusta: 92182, comentan: 4673, hice: SOLO, url: "https://www.instagram.com/reel/DdjVjgWBKhc/",
+    figura: "M1 12.500 5.500 8 10 12.500 19 3.500 23.500 8 10 21.500Z" },
   { red: "tiktok", medio: "Tendencia Política", tema: "Francia Márquez y Petro", titulo: "«Me sentí incómoda»: Francia Márquez responde a un comentario de Petro", vistas: 1200000, gusta: 41800, comentan: 5615, comparten: 6855, hice: SOLO, url: "https://www.tiktok.com/@politendencia/video/7676567261322251541",
     figura: "M4 3H20a3 3 0 0 1 3 3V14a3 3 0 0 1-3 3H12L5.500 22.500V17H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" },
-  { red: "instagram", medio: "Tendencia Política", tema: "Elecciones en Brasil", titulo: "Lula habla de Bolsonaro en plena campaña electoral", gusta: 92182, comentan: 4673, hice: SOLO, url: "https://www.instagram.com/reel/DdjVjgWBKhc/",
-    figura: "M1 12.500 5.500 8 10 12.500 19 3.500 23.500 8 10 21.500Z" },
 ];
 
 /* seg = segundo del reel en el que empieza ese paso */
