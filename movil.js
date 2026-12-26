@@ -60,8 +60,13 @@ caja.addEventListener("pointermove", (e) => {
   if (!movio) { if (Math.hypot(dx, dy) < 8) return; movio = puesto = true; caja.classList.add("llevado"); caja.classList.remove("ayuda"); try { caja.setPointerCapture(e.pointerId); } catch {} }
   ubica(jala.ox + dx, jala.oy + dy);
 });
-["pointerup", "pointercancel"].forEach((t) => caja.addEventListener(t, () => { jala = null; caja.classList.remove("llevado"); if (movio) setTimeout(() => (movio = false), 90); }));
-caja.addEventListener("click", (e) => { if (movio) { movio = false; e.stopPropagation(); e.preventDefault(); } }, true);
+/* Después de un arrastre, el navegador a veces no manda el «click» del toque siguiente: con el dedo, el toque se resuelve aquí y el click repetido se ignora */
+let resuelto = 0;
+["pointerup", "pointercancel"].forEach((t) => caja.addEventListener(t, (e) => {
+  const toque = t === "pointerup" && jala && !movio && e.pointerType !== "mouse" && e.target.closest("video,.gran"); jala = null; caja.classList.remove("llevado"); if (movio) setTimeout(() => (movio = false), 90);
+  if (toque) { resuelto = performance.now() + 450; q(".m-play", caja).click(); }
+}));
+caja.addEventListener("click", (e) => { if (movio || (e.target.closest("video,.gran") && performance.now() < resuelto)) { movio = false; e.stopPropagation(); e.preventDefault(); } }, true);
 const reubica = () => { if (w && !jala && !document.fullscreenElement) puesto ? ubica(x, y) : ubica(innerWidth, innerHeight); };
 addEventListener("resize", reubica); window.visualViewport?.addEventListener("resize", reubica);
 movil.addEventListener("change", () => { if (!movil.matches && w && !document.fullscreenElement) devuelve(); });
