@@ -37,10 +37,10 @@ const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- Comentarios que se ordenan al tocarlos ---------- */
 {
-  const caja = q("[data-tablero]"), GR = { elogio: "Le gusta", duda: "Duda", queja: "Se queja" };
+  const caja = q("[data-tablero]"), LISTA = OPINION.comentarios.filter((c) => c[4] || !matchMedia("(max-width:720px)").matches), GR = { elogio: "Le gusta", duda: "Duda", queja: "Se queja" };
   const t = document.createElement("div"); t.className = "tablero"; caja.append(t);
   t.innerHTML = `<div class="tab-cab"><p class="leer" aria-live="polite"></p><button class="boton chico claro" type="button"></button></div>
-    <div class="sueltos">${OPINION.comentarios.map(([n, r, x, g], i) => `<button class="suelto" type="button" data-g="${g}" style="--r:${[-3, 2, -1.500, 3, -2, 1.500, -2.500, 2.500, -1, 2, -3, 1][i % 12]}deg"><small>${n}, en ${r}</small><span>${x}</span></button>`).join("")}</div>
+    <div class="sueltos">${LISTA.map(([n, r, x, g], i) => `<button class="suelto" type="button" data-g="${g}" style="--r:${[-3, 2, -1.500, 3, -2, 1.500, -2.500, 2.500, -1, 2, -3, 1][i % 12]}deg"><small>${n}, en ${r}</small><span>${x}</span></button>`).join("")}</div>
     <div class="grupos">${Object.entries(GR).map(([k, n]) => `<div class="grupo ${k}"><h3>${n}<b>0</b></h3><div></div></div>`).join("")}</div>
     <div class="hallazgo" hidden><div><small>Lo que nadie había visto</small><h3>${OPINION.hallazgo[0]}</h3><p>${OPINION.hallazgo[1]}</p></div><ol>${OPINION.mejoras.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join("")}</ol></div>`;
   const cartas = qq(".suelto", t), sueltos = q(".sueltos", t), leer = q(".leer", t), todo = q(".tab-cab button", t), hallazgo = q(".hallazgo", t), total = cartas.length; let en = 0, turno = 0;

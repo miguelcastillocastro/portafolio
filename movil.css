@@ -12,6 +12,8 @@
   .presenta{grid-column:2;grid-row:1;width:auto;margin:6px 6px 6px 0}.bio{grid-column:1/-1;grid-row:2}
   .bio h2{font-size:27px}.bio p{margin-top:12px;line-height:1.52}.datos{gap:7px;margin-top:16px}.datos li{padding:5px 12px;font-size:14.5px}
 
+  .lema p .boton{flex:1 1 auto;padding:0 12px;font-size:14.5px}.hallazgo li:nth-child(3){display:none}
+
   /* Los dos medios juntos: el total a la vista y las barras al tocar */
   .logros{margin-top:36px;gap:14px;grid-template-columns:1fr}.logros .nota{grid-column:1}
   .cifra{display:flex;align-items:center;gap:14px}.cifra b{flex:none;font-size:clamp(36px,10.800vw,46px);font-variant-numeric:tabular-nums}.cifra span{margin:0;font-size:15px}
@@ -47,7 +49,7 @@
   #opinion h2,#opinion .tablero,#opinion .ejemplo{grid-column:1/-1}#opinion h2{grid-row:1;margin-bottom:16px}#opinion .taller>.celular{grid-column:1;grid-row:2}#opinion .titular>div{grid-column:2;grid-row:2}#opinion .titular p{font-size:15.5px;line-height:1.46}#opinion .tablero{grid-row:3;margin-top:24px}#opinion .ejemplo{grid-row:4}
 }
 
-@media(max-width:365px){.celular .tocar{gap:7px;padding:8px;font-size:13.5px}.celular .tocar svg{width:34px;height:34px;padding:9px}.centro .redondo{width:38px;height:38px}}
+@media(max-width:365px){.lema p .boton{padding:0 8px;font-size:13.5px}.celular .tocar{gap:7px;padding:8px;font-size:13.5px}.celular .tocar svg{width:34px;height:34px;padding:9px}.centro .redondo{width:38px;height:38px}}
 
 /* El video flotante: un poco menos de la mitad del alto de la pantalla */
 .regresa{display:none}

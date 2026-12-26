@@ -246,7 +246,9 @@ dialog:focus,section:focus{outline:0}dialog::backdrop{background:none}
 .cine.medio-alto .principal{--alto:min(76svh,660px)}
 .cine.ancho{grid-template-columns:minmax(0,1fr) 250px;padding-top:74px;align-content:center}.cine.ancho .principal .repro{width:100%}.cine.ancho .ficha{grid-column:1/-1;columns:2;column-gap:56px}.cine.ancho .ficha li{break-inside:avoid}
 .cine.solo{grid-template-columns:auto minmax(0,560px)}.cine.solo .sin-editar{display:none}
-.cine-barra{position:fixed;z-index:3;top:18px;right:22px;display:flex;gap:8px}.cine-barra .redondo{background:#553250}.cine-barra .redondo:hover{background:#7A4A74}
+/* Los botones van en columna, en un margen propio: al bajar nunca tapan el texto ni los cortes */
+@media(min-width:721px){.cine{width:auto;margin:0 max(80px,calc((100% - 1280px)/2)) 0 max(24px,calc((100% - 1280px)/2))}.cine-barra{flex-direction:column}#cerrar{order:-1;margin-bottom:8px}}
+.cine-barra{position:fixed;z-index:3;top:18px;right:20px;display:flex;gap:8px}.cine-barra .redondo{background:#553250}.cine-barra .redondo:hover{background:#7A4A74}
 #cine-cuenta{display:none}
 .principal{--alto:min(88svh,860px)}
 .principal .repro{width:calc(var(--alto)*var(--r,.5625));max-width:100%;aspect-ratio:var(--r,.5625);border-radius:24px;box-shadow:0 0 0 1.5px rgba(245,181,218,.35),0 50px 90px -40px #000}

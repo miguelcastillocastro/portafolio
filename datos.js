@@ -115,17 +115,17 @@ const MEDIOS = [
    figura = silueta de 24 × 24 que forma el público */
 const SOLO = "Investigué el caso, escribí el texto y edité el video desde cero en CapCut.", EQUIPO = "Apoyé la redacción y la edición del producto final, junto al equipo.";
 const RESULTADOS = [
-  { red: "facebook", medio: "Tendencia Política", tema: "Operación Kratos", titulo: "El choque entre el presidente De la Espriella y un detenido", vistas: 8900000, gusta: 220000, comentan: 31000, comparten: 10000, hice: SOLO, url: "https://www.facebook.com/reel/1097591192892927",
+  { red: "facebook", medio: "Tendencia Política", foto: "kratos", tema: "Operación Kratos", titulo: "El choque entre el presidente De la Espriella y un detenido", vistas: 8900000, gusta: 220000, comentan: 31000, comparten: 10000, hice: SOLO, url: "https://www.facebook.com/reel/1097591192892927",
     figura: "M12 1C9 3.500 5.500 4.500 2.500 4.500V12c0 5.500 4 9 9.500 11 5.500-2 9.500-5.500 9.500-11V4.500C18.500 4.500 15 3.500 12 1Z" },
-  { red: "tiktok", medio: "Musicalify", tema: "El baile de «El azote»", titulo: "Las hijas de James Rodríguez y David Ospina se suman al baile viral", vistas: 4600000, gusta: 227000, comentan: 384, comparten: 3003, hice: EQUIPO, url: "https://www.tiktok.com/@musicalifyco/video/7654745916326317333",
+  { red: "tiktok", medio: "Musicalify", foto: "azote", tema: "El baile de «El azote»", titulo: "El baile de «El azote» llega a la Selección Colombia", vistas: 4600000, gusta: 227000, comentan: 384, comparten: 3003, hice: EQUIPO, url: "https://www.tiktok.com/@musicalifyco/video/7654745916326317333",
     figura: "M8 3.500 22 1V17.500A4 3.500 0 1 1 18.500 14V7.500L11.500 8.800V20A4 3.500 0 1 1 8 16.500Z" },
-  { red: "tiktok", medio: "Musicalify", tema: "Rosalía en Bogotá", titulo: "Rosalía sube a una fan embarazada al escenario y revela que tendrá una niña", vistas: 4400000, gusta: 597800, comentan: 440, comparten: 5774, hice: EQUIPO, url: "https://www.tiktok.com/@musicalifyco/video/7663657061271489808",
+  { red: "tiktok", medio: "Musicalify", foto: "rosalia", tema: "Rosalía en Bogotá", titulo: "Rosalía sube a una fan embarazada al escenario y revela que tendrá una niña", vistas: 4400000, gusta: 597800, comentan: 440, comparten: 5774, hice: EQUIPO, url: "https://www.tiktok.com/@musicalifyco/video/7663657061271489808",
     figura: "M12 22C5 16.500 1 12.500 1 8a6 6 0 0 1 11-3.300A6 6 0 0 1 23 8c0 4.500-4 8.500-11 14Z" },
-  { red: "facebook", medio: "Tendencia Política", tema: "Protestas en Colombia", titulo: "Iván Cepeda advierte al Gobierno con un paro general", vistas: 1500000, gusta: 70707, comentan: 10584, comparten: 9900, hice: SOLO, url: "https://www.facebook.com/reel/1651419923150067",
+  { red: "facebook", medio: "Tendencia Política", foto: "cepeda", tema: "Protestas en Colombia", titulo: "Iván Cepeda advierte al Gobierno con un paro general", vistas: 1500000, gusta: 70707, comentan: 10584, comparten: 9900, hice: SOLO, url: "https://www.facebook.com/reel/1651419923150067",
     figura: "M1 8.500H8L21 2V20L8 14.500H1ZM3.500 14.500H8.500L10.500 22H5.500Z" },
-  { red: "instagram", medio: "Tendencia Política", tema: "Elecciones en Brasil", titulo: "Lula habla de Bolsonaro en plena campaña electoral", vistas: 1300000, gusta: 92182, comentan: 4673, hice: SOLO, url: "https://www.instagram.com/reel/DdjVjgWBKhc/",
+  { red: "instagram", medio: "Tendencia Política", foto: "lula", tema: "Elecciones en Brasil", titulo: "Lula habla de Bolsonaro en plena campaña electoral", vistas: 1300000, gusta: 92182, comentan: 4673, hice: SOLO, url: "https://www.instagram.com/reel/DdjVjgWBKhc/",
     figura: "M1 12.500 5.500 8 10 12.500 19 3.500 23.500 8 10 21.500Z" },
-  { red: "tiktok", medio: "Tendencia Política", tema: "Francia Márquez y Petro", titulo: "«Me sentí incómoda»: Francia Márquez responde a un comentario de Petro", vistas: 1200000, gusta: 41800, comentan: 5615, comparten: 6855, hice: SOLO, url: "https://www.tiktok.com/@politendencia/video/7676567261322251541",
+  { red: "tiktok", medio: "Tendencia Política", foto: "francia", tema: "Francia Márquez y Petro", titulo: "«Me sentí incómoda»: Francia Márquez responde a un comentario de Petro", vistas: 1200000, gusta: 41800, comentan: 5615, comparten: 6855, hice: SOLO, url: "https://www.tiktok.com/@politendencia/video/7676567261322251541",
     figura: "M4 3H20a3 3 0 0 1 3 3V14a3 3 0 0 1-3 3H12L5.500 22.500V17H4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" },
 ];
 
@@ -167,13 +167,14 @@ const SERVICIOS = {
 };
 
 /* Comentarios de ejemplo del servicio de opinión: persona, red, comentario y grupo */
+/* El 1 del final marca los seis que se ven en celular */
 const OPINION = {
   comentarios: [
-    ["Laura", "X", "Me encanta el diseño", "elogio"], ["Sofía", "Instagram", "¿Cuánto sale el envío?", "duda"], ["Martín", "YouTube", "No encuentro el precio", "queja"],
-    ["Eva", "TikTok", "Muy buena calidad", "elogio"], ["Jorge", "Facebook", "¿Tienen garantía?", "duda"], ["Paula", "Google", "Buen reloj, lenta la atención", "queja"],
-    ["Camila", "Instagram", "Lo quiero", "elogio"], ["Raúl", "X", "¿Hay más colores?", "duda"], ["Andrés", "X", "Tardan mucho en responder", "queja"],
-    ["Rita", "Facebook", "¿Hacen envíos a Córdoba?", "duda"], ["Tomás", "TikTok", "Qué lindo", "elogio"], ["Nadia", "Instagram", "¿El envío es gratis?", "duda"],
+    ["Laura", "X", "Me encanta el diseño", "elogio", 1], ["Sofía", "Instagram", "¿Cuánto sale el envío?", "duda", 1], ["Martín", "YouTube", "No encuentro el precio", "queja"],
+    ["Eva", "TikTok", "Muy buena calidad", "elogio"], ["Jorge", "Facebook", "¿Tienen garantía?", "duda"], ["Paula", "Google", "Buen reloj, lenta la atención", "queja", 1],
+    ["Camila", "Instagram", "Lo quiero", "elogio", 1], ["Raúl", "X", "¿Hay más colores?", "duda"], ["Andrés", "X", "Tardan mucho en responder", "queja", 1],
+    ["Rita", "Facebook", "¿Hacen envíos a Córdoba?", "duda"], ["Tomás", "TikTok", "Qué lindo", "elogio"], ["Nadia", "Instagram", "¿El envío es gratis?", "duda", 1],
   ],
-  hallazgo: ["A la gente le gusta, pero nadie le dice cuánto sale el envío", "Lo comparo con Google Analytics: muchos se van justo cuando aparece ese precio."],
-  mejoras: [["Mostrar el precio del envío", "Es la duda que más se repite"], ["Responder antes", "La queja más frecuente es la demora"], ["Sumar colores", "Hay quien los busca y no los encuentra"]],
+  hallazgo: ["A la gente le gusta, pero se entera tarde de cuánto sale el envío", "Lo comparo con Google Analytics: ese precio solo aparece al momento de pagar, y justo ahí muchos se van."],
+  mejoras: [["Mostrar el precio del envío desde el principio", "Es la duda que más se repite"], ["Responder antes", "La queja más frecuente es la demora"], ["Sumar colores", "Hay quien los busca y no los encuentra"]],
 };
