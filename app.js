@@ -42,7 +42,9 @@ $("#hablemos").href = `https://wa.me/${numero}`;
 /* ---------- El círculo ---------- */
 const N = REELS.length, PASO = 360 / N, rad = Math.PI / 180;
 let fondoVivo = false;
-let filtro = "todos", giro = 32, vel = quieto ? 0 : -70, pausado = quieto, encima = null, jalando = null, meta = null, inclX = 0, inclY = 0, medida = {}, visible = true, frente = -1, ultimo = 0;
+/* Los reels van por categoría y los primeros son los de edición. Al abrir, el giro de entrada frena con esos cinco al frente: el del medio queda en el centro */
+const PRIMEROS = REELS.filter((r) => r.cat === REELS[0].cat).length;
+let filtro = "todos", giro = (-(PRIMEROS - 1) / 2) * PASO + (quieto ? 0 : 38), vel = quieto ? 0 : -70, pausado = quieto, encima = null, jalando = null, meta = null, inclX = 0, inclY = 0, medida = {}, visible = true, frente = -1, ultimo = 0;
 
 const orbitas = $$(".orbita");
 const cartas = REELS.map((r, i) => {

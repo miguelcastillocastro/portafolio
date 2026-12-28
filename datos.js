@@ -11,22 +11,11 @@ const CONTACTO = {
   linkedin: "jose-miguel-castillo-castro-979426216",
 };
 
-const CATEGORIAS = {
-  motion: "Motion graphics",
-  edit: "Edición",
-  animacion: "Animación",
-};
+const CATEGORIAS = { edit: "Edición", motion: "Motion graphics", animacion: "Animación" };
 
 /* El orden de esta lista es el orden en que aparecen mezclados en el círculo. Los tres primeros son los destacados.
    tipo: para quién fue. hice: qué parte es mía. Los programas salen de proceso.js */
 const REELS = [
-  {
-    id: "motion-2", cat: "motion", dur: "0:30",
-    titulo: "Un reloj gris estalla en oro",
-    texto: "Un reloj aburrido pasa por el feed y nadie se detiene a mirarlo. Entonces estalla, y de los pedazos sale ALTIUS Pulse, todo de oro y con los engranajes en marcha. El reloj no existe: lo inventé para mostrar cuánto cambia un producto cuando cambia la forma de anunciarlo.",
-    tipo: "Proyecto propio, marca ficticia",
-    hice: "Guion, reloj modelado en 3D, animación, música y efectos.",
-  },
   {
     id: "edit-2", cat: "edit", dur: "0:25",
     titulo: "Es hasta acá",
@@ -36,18 +25,12 @@ const REELS = [
     original: { archivo: "edit-2-original", formato: "3 / 4", seg: 32 }, seg: 25,
   },
   {
-    id: "animacion-2", cat: "animacion", dur: "0:39",
-    titulo: "¿Quién mató a este reel?",
-    texto: "Un reel aparece muerto en el segundo tres y un detective toma el caso. Encuentra tres pistas: un saludo larguísimo, un texto que nadie alcanzó a leer y un tema que nadie buscaba. El culpable no era el algoritmo, era publicar a ciegas. Cuando corrige las tres cosas, el reel vuelve a respirar.",
-    tipo: "Proyecto propio",
-    hice: "Guion, personajes en pixel art, animación, música y efectos.",
-  },
-  {
-    id: "motion-3", cat: "motion", dur: "0:47",
-    titulo: "El que apagó la luz",
-    texto: "Plena Gran Depresión y dos marcas de cereal toman decisiones opuestas. Post le baja la perilla a su publicidad y Kellogg sube la palanca y la duplica. Cuando pasa la crisis, una domina el mercado. Aquí la publicidad es luz, así que se ve quién se apaga y quién sigue encendido.",
-    tipo: "Proyecto propio, basado en un caso real",
-    hice: "Guion, letreros en 3D, anuncios y fotos de la época, y mezcla de sonido.",
+    id: "edit-5", cat: "edit", dur: "0:35",
+    titulo: "Trump responde sobre Sheinbaum",
+    texto: "Un periodista le pregunta a Trump qué le responde a Claudia Sheinbaum, que pide respetar la soberanía de Cuba. Él la llama amiga y enseguida acusa a México de estar controlado por los cárteles. No hay música ni efectos, solo las voces, y cada imagen entra en el momento en que se la nombra. Cuando dice «es amiga mía», se ve a Sheinbaum llegando a Mar-a-Lago, el mismo lugar desde donde él habla.",
+    tipo: "Edición propia, sin relación con Associated Press",
+    hice: "De horizontal a vertical y de 0:52 a 0:35, con recorte de pausas, imágenes de apoyo, traducción y verificación de datos.",
+    original: { archivo: "edit-5-original", formato: "16 / 9", seg: 52 }, seg: 35,
   },
   {
     id: "edit-4", cat: "edit", dur: "0:44",
@@ -58,11 +41,34 @@ const REELS = [
     original: { archivo: "edit-4-original", formato: "16 / 9", seg: 57 }, seg: 44,
   },
   {
-    id: "animacion-3", cat: "animacion", dur: "0:48",
-    titulo: "El pan que detuvo el scroll",
-    texto: "Lola pasa reels en la cama y todos le muestran lo mismo: un personaje hecho con IA y la misma sonrisa. Cuando ya está harta, aparece un panadero que comparte su último pan con un perro bajo la lluvia, y se queda a mirar. Que no conozcan tu marca por lo mismo de siempre.",
+    id: "edit-1", cat: "edit", dur: "0:31",
+    titulo: "Davos en blanco, negro y rojo",
+    texto: "El 20 de enero de 2026, Mark Carney, primer ministro de Canadá, anuncia en Davos el fin de «una historia cómoda». Lo dice en francés, pero aquí se escucha en español y su voz original queda de fondo, como en un documental. Las palabras que más pesan crecen en rojo detrás de él.",
+    tipo: "Edición propia, sin relación con el Foro de Davos",
+    hice: "Doblaje del francés al español con voz generada, recorte de la figura, titulares y fotos de archivo.",
+    original: { archivo: "edit-1-original", formato: "9 / 16", seg: 30 }, seg: 31,
+  },
+  {
+    id: "edit-3", cat: "edit", dur: "0:58",
+    titulo: "El Salvador, antes y después",
+    texto: "Jordi Wild le pregunta a Lethal Crysis si lo que vio en la calle coincide con el 85 % de los votos que sacó Bukele. Una línea celeste separa la conversación del archivo real, donde el pasado entra en azul y el presente a color. Así se entiende de qué época se habla sin tener que explicarlo.",
+    tipo: "Edición propia, sin relación con Jordi Wild",
+    hice: "De horizontal a vertical y de 2:02 a 0:58, con archivo real, textos y música.",
+    original: { archivo: "edit-3-original", formato: "16 / 9", seg: 122 }, seg: 58,
+  },
+  {
+    id: "motion-2", cat: "motion", dur: "0:30",
+    titulo: "Un reloj gris estalla en oro",
+    texto: "Un reloj aburrido pasa por el feed y nadie se detiene a mirarlo. Entonces estalla, y de los pedazos sale ALTIUS Pulse, todo de oro y con los engranajes en marcha. El reloj no existe: lo inventé para mostrar cuánto cambia un producto cuando cambia la forma de anunciarlo.",
     tipo: "Proyecto propio, marca ficticia",
-    hice: "Historia, personajes, animación 2D y montaje al ritmo de la música.",
+    hice: "Guion, reloj modelado en 3D, animación, música y efectos.",
+  },
+  {
+    id: "motion-3", cat: "motion", dur: "0:47",
+    titulo: "El que apagó la luz",
+    texto: "Plena Gran Depresión y dos marcas de cereal toman decisiones opuestas. Post le baja la perilla a su publicidad y Kellogg sube la palanca y la duplica. Cuando pasa la crisis, una domina el mercado. Aquí la publicidad es luz, así que se ve quién se apaga y quién sigue encendido.",
+    tipo: "Proyecto propio, basado en un caso real",
+    hice: "Guion, letreros en 3D, anuncios y fotos de la época, y mezcla de sonido.",
   },
   {
     id: "motion-1", cat: "motion", dur: "0:36",
@@ -72,21 +78,6 @@ const REELS = [
     hice: "Guion, animación, cámara continua y 32 efectos de sonido.",
   },
   {
-    id: "edit-1", cat: "edit", dur: "0:31",
-    titulo: "Davos en blanco, negro y rojo",
-    texto: "El 20 de enero de 2026, Mark Carney, primer ministro de Canadá, anuncia en Davos el fin de «una historia cómoda». Lo dice en francés, pero aquí se escucha en español y su voz original queda de fondo, como en un documental. Las palabras que más pesan crecen en rojo detrás de él.",
-    tipo: "Edición propia, sin relación con el Foro de Davos",
-    hice: "Doblaje del francés al español con voz generada, recorte de la figura, titulares y fotos de archivo.",
-    original: { archivo: "edit-1-original", formato: "9 / 16", seg: 30 }, seg: 31,
-  },
-  {
-    id: "animacion-1", cat: "animacion", dur: "0:50",
-    titulo: "En el acta, nadie apostó",
-    texto: "En Japón apostar está prohibido, pero hay un salón de pachinko en casi cada calle. Un turista gana, va a cobrar y le dan galletas, champú o unas fichitas de plástico. A la vuelta hay una ventanita sin letrero que, por pura casualidad, compra justo esas fichas. Oficialmente, nadie apostó.",
-    tipo: "Proyecto propio, recreación de un video de referencia",
-    hice: "Personajes 2D, decorados en 3D, posproducción, montaje y efectos de sonido.",
-  },
-  {
     id: "motion-4", cat: "motion", dur: "1:54",
     titulo: "Cinco promesas en noventa días",
     texto: "Abelardo de la Espriella anunció cinco «milagros» de salud y seguridad para arrancar su gobierno en Colombia. El reel los repasa uno por uno y enfrenta dos versiones de los primeros cien días: el Milagrómetro de La Silla Vacía, que no da ninguno por cumplido, y el informe oficial, que anota 251 logros.",
@@ -94,12 +85,25 @@ const REELS = [
     hice: "Investigación, guion, montaje, gráficos y subtítulos.",
   },
   {
-    id: "edit-3", cat: "edit", dur: "0:58",
-    titulo: "El Salvador, antes y después",
-    texto: "Jordi Wild le pregunta a Lethal Crysis si lo que vio en la calle coincide con el 85 % de los votos que sacó Bukele. Una línea celeste separa la conversación del archivo real, donde el pasado entra en azul y el presente a color. Así se entiende de qué época se habla sin tener que explicarlo.",
-    tipo: "Edición propia, sin relación con Jordi Wild",
-    hice: "De horizontal a vertical y de 2:02 a 0:58, con archivo real, textos y música.",
-    original: { archivo: "edit-3-original", formato: "16 / 9", seg: 122 }, seg: 58,
+    id: "animacion-2", cat: "animacion", dur: "0:39",
+    titulo: "¿Quién mató a este reel?",
+    texto: "Un reel aparece muerto en el segundo tres y un detective toma el caso. Encuentra tres pistas: un saludo larguísimo, un texto que nadie alcanzó a leer y un tema que nadie buscaba. El culpable no era el algoritmo, era publicar a ciegas. Cuando corrige las tres cosas, el reel vuelve a respirar.",
+    tipo: "Proyecto propio",
+    hice: "Guion, personajes en pixel art, animación, música y efectos.",
+  },
+  {
+    id: "animacion-3", cat: "animacion", dur: "0:48",
+    titulo: "El pan que detuvo el scroll",
+    texto: "Lola pasa reels en la cama y todos le muestran lo mismo: un personaje hecho con IA y la misma sonrisa. Cuando ya está harta, aparece un panadero que comparte su último pan con un perro bajo la lluvia, y se queda a mirar. Que no conozcan tu marca por lo mismo de siempre.",
+    tipo: "Proyecto propio, marca ficticia",
+    hice: "Historia, personajes, animación 2D y montaje al ritmo de la música.",
+  },
+  {
+    id: "animacion-1", cat: "animacion", dur: "0:50",
+    titulo: "En el acta, nadie apostó",
+    texto: "En Japón apostar está prohibido, pero hay un salón de pachinko en casi cada calle. Un turista gana, va a cobrar y le dan galletas, champú o unas fichitas de plástico. A la vuelta hay una ventanita sin letrero que, por pura casualidad, compra justo esas fichas. Oficialmente, nadie apostó.",
+    tipo: "Proyecto propio, recreación de un video de referencia",
+    hice: "Personajes 2D, decorados en 3D, posproducción, montaje y efectos de sonido.",
   },
 ];
 
