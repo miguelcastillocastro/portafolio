@@ -29,7 +29,10 @@ const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
   };
   marco.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") cambia(true); });
   marco.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") cambia(false); });
-  boton.addEventListener("click", (e) => { if (e.detail && matchMedia("(hover:hover)").matches) return; cambia(!es); });
+  /* Se mira con qué se tocó de verdad: algunos celulares dicen que tienen ratón y el toque no hacía nada. Con el ratón ya cambió al pasar por encima */
+  let conRaton = false;
+  boton.addEventListener("pointerdown", (e) => { conRaton = e.pointerType === "mouse"; });
+  boton.addEventListener("click", (e) => { if (e.detail && conRaton) return; cambia(!es); });
   caso.addEventListener("click", () => abrirReel("animacion-2"));
   /* Fuera de la vista vuelve a ser la foto y no gasta nada */
   new IntersectionObserver(([e]) => { if (!e.isIntersecting) cambia(false); }).observe(marco);

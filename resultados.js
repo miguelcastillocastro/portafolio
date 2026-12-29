@@ -1,6 +1,6 @@
 /* Resultados: cada reel publicado se ve como su público desde arriba. Un punto son 10.000 reproducciones (o 1.000 me gusta), así que el tamaño de la figura también es un dato */
 {
-const caja = document.querySelector("#publico"), calmo = matchMedia("(prefers-reduced-motion: reduce)").matches, raton = matchMedia("(hover:hover)").matches, RED_N = { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok" };
+const caja = document.querySelector("#publico"), calmo = matchMedia("(prefers-reduced-motion: reduce)").matches, RED_N = { facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok" };
 const nf = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, "."), corto = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " M" : Math.round(n / 1000) + " mil");
 caja.innerHTML = `<div class="lista-r" role="group" aria-label="Elegir un reel publicado">${RESULTADOS.map((r, i) => `<button type="button" aria-label="${r.tema}, ${r.medio} en ${RED_N[r.red]}, ${corto(r.vistas || r.gusta)} ${r.vistas ? "de reproducciones" : "me gusta"}"><i>${redSvg(r.red)}</i><span><b>${r.tema}</b><small>${r.medio}, en ${RED_N[r.red]}</small></span><em>${corto(r.vistas || r.gusta)}${r.vistas ? "" : "<small>me gusta</small>"}</em></button>`).join("")}</div>
   <div class="plaza"><a class="cuadro-r" target="_blank" rel="noopener"><img alt="" width="540" height="960"></a><div class="lona-r"><canvas aria-hidden="true"></canvas></div>
@@ -67,7 +67,7 @@ if (!calmo) {
   const donde = (e) => { const c = lona.getBoundingClientRect(); return { x: e.clientX - c.left, y: e.clientY - c.top }; };
   const salta = (o) => { const R = ancho * 0.42; for (const p of puntos) { const dx = p.x - o.x, dy = p.y - o.y, d = Math.hypot(dx, dy) || 1; if (d < R) { const f = (1 - d / R) * ancho * 0.075; p.vx += (dx / d) * f; p.vy += (dy / d) * f; } } };
   lona.addEventListener("pointerdown", (e) => { raza = donde(e); para(); salta(raza); mueve(); });
-  lona.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse" && !raza) return; raza = donde(e); if (raton) para(); mueve(); });
+  lona.addEventListener("pointermove", (e) => { if (e.pointerType !== "mouse" && !raza) return; raza = donde(e); if (e.pointerType === "mouse") para(); mueve(); });
   const suelta = () => { raza = null; mueve(); };
   lona.addEventListener("pointerleave", suelta); lona.addEventListener("pointercancel", suelta); lona.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") setTimeout(suelta, 180); });
 }
