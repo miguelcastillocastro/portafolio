@@ -1,7 +1,7 @@
 /* Capturas del proceso dentro del visor de reels */
 #cine-proceso{margin-top:26px}#cine-proceso>p{font-size:16px}
 .proceso{display:grid;grid-template-columns:1fr 1fr;gap:20px 16px;margin-top:16px}
-.proceso figure:first-child{grid-column:1/-1}
+.proceso figure:first-child{grid-column:1/-1}.proceso figure:nth-child(4):last-child{grid-column:1/-1}
 .proceso button{display:block;width:100%;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:#241420;box-shadow:0 0 0 1px var(--linea);cursor:zoom-in}
 .proceso img,.proceso video{width:100%;height:100%;object-fit:cover;object-position:50% 0;pointer-events:none}.proceso .alta video{object-fit:contain}.proceso button:hover{box-shadow:0 0 0 2px var(--rosa)}
 .proceso figcaption{font-size:15px;line-height:1.45;color:var(--suave);margin-top:9px}.proceso figcaption b{display:block;color:var(--tinta);font-weight:650;margin-bottom:2px}
